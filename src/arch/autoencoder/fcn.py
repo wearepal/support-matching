@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from torch import nn
 
 from src.arch.autoencoder.base import AeFactory, AePair
-from src.arch.common import Activation, NormType
+from src.arch.common import Activation, NormType, make_activation, make_norm
 
 __all__ = ["SimpleAE"]
 
@@ -15,8 +15,8 @@ class SimpleAE(AeFactory):
     hidden_dim: int
     num_hidden: int
     latent_dim: int
-    activation: Activation = Activation.GELU
-    norm: NormType | None = NormType.LN
+    activation: Activation = "GELU"
+    norm: NormType | None = "LN"
     dropout_prob: float = 0.0
 
     def __call__(self, input_shape: tuple[int, int, int]) -> AePair:
@@ -48,8 +48,8 @@ class SimpleAE(AeFactory):
         block.append(nn.Linear(in_features, out_features))
         if not last:
             if self.norm is not None:
-                block.append(self.norm.init(out_features))
-            block.append(self.activation.init())
+                block.append(make_norm(self.norm, out_features))
+            block.append(make_activation(self.activation))
             if self.dropout_prob > 0:
                 block.append(nn.Dropout(p=self.dropout_prob))
         return block

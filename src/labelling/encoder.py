@@ -1,6 +1,5 @@
-from enum import Enum
 from pathlib import Path
-from typing import cast
+from typing import Final, Literal, TypeAlias, cast
 
 from loguru import logger
 from ranzen.misc import gcopy
@@ -17,27 +16,30 @@ from .finetuning import FineTuneParams, FineTuner
 __all__ = ["ClipVersion", "ClipVisualEncoder"]
 
 
-class ClipVersion(Enum):
-    RN50 = "RN50"
-    RN101 = "RN101"
-    RN50x4 = "RN50x4"
-    RN50x16 = "RN50x16"
-    RN50x64 = "RN50x64"
-    ViT_B16 = "ViT-B/16"
-    ViT_B32 = "ViT-B/32"
-    ViT_L14 = "ViT-L/14"
+ClipVersion: TypeAlias = Literal[
+    "RN50", "RN101", "RN50x4", "RN50x16", "RN50x64", "ViT_B16", "ViT_B32", "ViT_L14"
+]
+
+_CLIP_MODEL_NAMES: Final[dict[ClipVersion, str]] = {
+    "RN50": "RN50",
+    "RN101": "RN101",
+    "RN50x4": "RN50x4",
+    "RN50x16": "RN50x16",
+    "RN50x64": "RN50x64",
+    "ViT_B16": "ViT-B/16",
+    "ViT_B32": "ViT-B/32",
+    "ViT_L14": "ViT-L/14",
+}
 
 
 class ClipVisualEncoder(nn.Module):
-    def __init__(
-        self, version: ClipVersion = ClipVersion.RN50, *, download_root: str | None = None
-    ) -> None:
+    def __init__(self, version: ClipVersion = "RN50", *, download_root: str | None = None) -> None:
         super().__init__()
         logger.info("Loading CLIP model (downloading if needed)...")
         import clip
 
         model, self.transforms = clip.load(
-            name=version.value,
+            name=_CLIP_MODEL_NAMES[version],
             device="cpu",
             download_root=download_root,  # type: ignore
         )

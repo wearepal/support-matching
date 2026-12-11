@@ -3,15 +3,18 @@
 # usage: +experiment=nih/sb10_gender_infiltration_pt
 
 defaults:
-    - override /ds: nih/gender_infiltration
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [nih/gender_infiltration]
     - override /labeller: gt
-    - override /split: nih/sb10_gender_infiltration_art
-    - override /ae_arch: vqgan/imagnet
+    - override /split: [nih/sb10_gender_infiltration_art]
+    - override /ae_arch: [vqgan/imagenet]
     - override /disc_arch: set
     - override /scorer: none
     - _self_
 
 seed: 0
+artifact_name: ${split.artifact_name}_in_vqgan_pt
 dm:
     batch_size_tr: 12
     batch_size_te: 64
@@ -30,7 +33,6 @@ alg:
     warmup_steps: 0
     max_grad_norm: 5
     disc_loss_w: 0
-    artifact_name: ${split.artifact_name}_in_vqgan_pt
 
 ae:
     recon_loss: l1

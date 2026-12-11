@@ -1,6 +1,5 @@
-from enum import Enum
+from typing import Literal, TypeAlias
 
-from ranzen import str_to_enum
 import torch
 from torch import Tensor
 
@@ -44,9 +43,7 @@ def uniform_label_noise(
     return unique[unique_inv]
 
 
-class ClnMetric(Enum):
-    COSINE = "cosine"
-    EUCLIDEAN = "euclidean"
+ClnMetric: TypeAlias = Literal["COSINE", "EUCLIDEAN"]
 
 
 @torch.no_grad()
@@ -57,16 +54,14 @@ def centroidal_label_noise(
     encodings: Tensor,
     generator: torch.Generator | None = None,
     inplace: bool = True,
-    metric: str | ClnMetric = ClnMetric.COSINE,
+    metric: ClnMetric = "COSINE",
     temperature: float = 1.0,
 ) -> Tensor:
     assert len(labels) == len(encodings)
     assert temperature > 0
-    if isinstance(metric, str):
-        metric = str_to_enum(metric.upper(), enum=ClnMetric)
 
     unique, inv = labels.unique(return_inverse=True)
-    if metric is ClnMetric.COSINE:
+    if metric == "COSINE":
         norm = encodings.norm(dim=1, p=2, keepdim=True)
         eps = torch.finfo(encodings.dtype).eps
         norm.clamp_min_(eps)
@@ -80,7 +75,7 @@ def centroidal_label_noise(
         input=zeros, src=encodings, index=scatter_inds, dim=0, reduce="mean", include_self=False
     )
     encodings_ln = encodings[indices]
-    if metric is ClnMetric.COSINE:
+    if metric == "COSINE":
         sim = encodings_ln @ centroids.t()
     else:
         sim = torch.cdist(x1=encodings_ln, x2=centroids, p=2).neg()

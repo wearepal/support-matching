@@ -1,14 +1,15 @@
 # @package _global_
 
-# usage: +experiment=nih/sb10_sm
+# usage: +experiment=nih/sb10_mimin
 
 defaults:
-    - override /ds: nih/gender_infiltration
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [nih/gender_infiltration]
     - override /labeller: gt
-    - override /split: nih/sb10_gender_infiltration_art
+    - override /split: [nih/sb10_gender_infiltration_art]
     # - override /ae_arch: resnet
-    - override /ae_arch: artifact/nih/gender_infiltration_sb10_0_vqgan
-    - override /disc_arch: fcn
+    - override /ae_arch: [artifact/nih/gender_infiltration_sb10_0_vqgan]
     - _self_
 
 dm:

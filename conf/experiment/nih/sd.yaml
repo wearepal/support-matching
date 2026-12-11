@@ -3,7 +3,7 @@
 # usage: +experiment=nih/sd
 
 defaults:
-    - nih/fs_base
+    - /experiment/nih/fs_base
     - override /alg: sd
     - _self_
 

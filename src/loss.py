@@ -1,5 +1,5 @@
-from enum import Enum
 import math
+from typing import Literal, TypeAlias
 from typing_extensions import override
 
 from conduit.types import Loss
@@ -72,10 +72,7 @@ class GeneralizedCELoss(nn.Module):
         )
 
 
-class Mode(Enum):
-    exp = "exponential"
-    logit = "logit"
-    linear = "linear"
+Mode: TypeAlias = Literal["exp", "logit", "linear"]
 
 
 class PolynomialLoss(nn.Module, Loss):
@@ -92,14 +89,14 @@ class PolynomialLoss(nn.Module, Loss):
 
     def __init__(
         self,
-        mode: str | Mode = Mode.exp,
+        mode: Mode = "exp",
         *,
         alpha: float = 1.0,
         reduction: str | ReductionType = ReductionType.mean,
     ) -> None:
         super().__init__()
-        self.mode = str_to_enum(mode, enum=Mode)
-        if (self.mode is Mode.linear) and (alpha <= 1):
+        self.mode = mode
+        if (self.mode == "linear") and (alpha <= 1):
             raise ValueError("'linear' mode requires 'alpha' to be greater than 1.")
         self.reduction = str_to_enum(str_=reduction, enum=ReductionType)
         self.alpha = alpha
@@ -109,10 +106,10 @@ class PolynomialLoss(nn.Module, Loss):
         inv_part = torch.pow(
             margin_vals.abs(), -1 * self.alpha
         )  # prevent exponentiating negative numbers by fractional powers
-        if self.mode is Mode.exp:
+        if self.mode == "exp":
             exp_part = torch.exp(-1 * margin_vals)
             scores = exp_part * indicator + inv_part * (~indicator)
-        if self.mode is Mode.logit:
+        if self.mode == "logit":
             indicator = margin_vals <= 1
             inv_part = torch.pow(margin_vals.abs(), -1 * self.alpha)
             logit_inner = -1 * margin_vals

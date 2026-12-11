@@ -1,11 +1,11 @@
 # @package _global_
 
 # GEORGE with sensitivity analysis mediated by the centroidal noiser
-# usage: +experiment=celeba/george_Sa
+# usage: +experiment=celeba/george_sa
 
 defaults:
-    - celeba/gdro
-    - override /labeller: celeba/centroidal_noise
+    - /experiment/celeba/gdro
+    - override /labeller: centroidal_noise
     - _self_
 
 labeller:

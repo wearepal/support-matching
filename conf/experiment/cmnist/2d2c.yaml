@@ -1,8 +1,10 @@
 # @package _global_
 
 defaults:
-    - override /ds: cmnist/2d2c
-    - override /split: cmnist/2d2c_sb1
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [cmnist/2d2c]
+    - override /split: [cmnist/2d2c_sb1]
     - override /ae_arch: simple
     - override /disc_arch: set
     - override /scorer: none

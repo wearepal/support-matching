@@ -3,6 +3,7 @@
 # usage: +experiment=nih/dro
 
 defaults:
+    - /experiment/nih/fs_base
     - override /alg: dro
     - _self_
 

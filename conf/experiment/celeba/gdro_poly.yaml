@@ -3,7 +3,7 @@
 # usage: +experiment=celeba/gdro_poly
 
 defaults:
-    - celeba/fs_base
+    - /experiment/celeba/fs_base
     - override /alg: gdro
     - _self_
 

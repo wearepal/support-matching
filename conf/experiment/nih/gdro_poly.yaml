@@ -3,7 +3,7 @@
 # usage: +experiment=nih/gdro_poly
 
 defaults:
-    - nih/fs_base
+    - /experiment/nih/fs_base
     - override /alg: gdro
     - _self_
 

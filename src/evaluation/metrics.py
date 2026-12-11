@@ -1,9 +1,8 @@
 from collections.abc import Mapping
 from dataclasses import dataclass
-from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing import Self
+from typing import Final, Literal, Self, TypeAlias
 from typing_extensions import TypeAliasType
 
 from conduit import metrics as cdtm
@@ -22,6 +21,7 @@ from src.utils import to_numpy
 
 __all__ = [
     "MetricDict",
+    "SUMMARY_METRIC_KEYS",
     "SummaryMetric",
     "compute_metrics",
     "print_metrics",
@@ -56,19 +56,36 @@ class EmEvalPair:
 MetricDict = TypeAliasType("MetricDict", dict[str, float])
 
 
-class SummaryMetric(Enum):
-    ACC = "Accuracy"
-    ROB_ACC = "Robust_Accuracy"
-    BAL_ACC = "Balanced_Accuracy"
-    ROB_GAP = "Robust_Gap"
-    TPR = "TPR"
-    TNR = "TNR"
-    ROB_TPR = "Robust_TPR"
-    ROB_TNR = "Robust_TNR"
-    ROB_TPR_GAP = "Robust_TPR_Gap"
-    ROB_TNR_GAP = "Robust_TNR_Gap"
-    RENYI = "Renyi preds and s"
-    ROB_OVR_TPR = "Robust_OvR_TPR"
+SummaryMetric: TypeAlias = Literal[
+    "ACC",
+    "ROB_ACC",
+    "BAL_ACC",
+    "ROB_GAP",
+    "TPR",
+    "TNR",
+    "ROB_TPR",
+    "ROB_TNR",
+    "ROB_TPR_GAP",
+    "ROB_TNR_GAP",
+    "RENYI",
+    "ROB_OVR_TPR",
+]
+
+SUMMARY_METRIC_KEYS: Final[dict[SummaryMetric, str]] = {
+    "ACC": "Accuracy",
+    "ROB_ACC": "Robust_Accuracy",
+    "BAL_ACC": "Balanced_Accuracy",
+    "ROB_GAP": "Robust_Gap",
+    "TPR": "TPR",
+    "TNR": "TNR",
+    "ROB_TPR": "Robust_TPR",
+    "ROB_TNR": "Robust_TNR",
+    "ROB_TPR_GAP": "Robust_TPR_Gap",
+    "ROB_TNR_GAP": "Robust_TNR_Gap",
+    "RENYI": "Renyi preds and s",
+    "ROB_OVR_TPR": "Robust_OvR_TPR",
+}
+"""The key under which each summary metric is stored in the computed metrics."""
 
 
 robust_tpr_gap = cdtm.subclasswise_metric(
@@ -128,14 +145,14 @@ def compute_metrics(
 
     # compute conduit metrics
     cdt_metrics = {
-        SummaryMetric.ROB_ACC.value: cdtm.robust_accuracy,
-        SummaryMetric.BAL_ACC.value: cdtm.subclass_balanced_accuracy,
-        SummaryMetric.ROB_GAP.value: cdtm.robust_gap,
-        SummaryMetric.ROB_TPR_GAP.value: robust_tpr_gap,
-        SummaryMetric.ROB_TNR_GAP.value: robust_tnr_gap,
-        SummaryMetric.ROB_TPR.value: cdtm.robust_tpr,
-        SummaryMetric.ROB_TNR.value: cdtm.robust_tnr,
-        SummaryMetric.ROB_OVR_TPR.value: cdtm.robust_ovr_tpr,
+        SUMMARY_METRIC_KEYS["ROB_ACC"]: cdtm.robust_accuracy,
+        SUMMARY_METRIC_KEYS["BAL_ACC"]: cdtm.subclass_balanced_accuracy,
+        SUMMARY_METRIC_KEYS["ROB_GAP"]: cdtm.robust_gap,
+        SUMMARY_METRIC_KEYS["ROB_TPR_GAP"]: robust_tpr_gap,
+        SUMMARY_METRIC_KEYS["ROB_TNR_GAP"]: robust_tnr_gap,
+        SUMMARY_METRIC_KEYS["ROB_TPR"]: cdtm.robust_tpr,
+        SUMMARY_METRIC_KEYS["ROB_TNR"]: cdtm.robust_tnr,
+        SUMMARY_METRIC_KEYS["ROB_OVR_TPR"]: cdtm.robust_ovr_tpr,
     }
     for name, fn in cdt_metrics.items():
         metrics[name] = fn(y_pred=y_pred_t, y_true=y_true_t, s=s_t).item()

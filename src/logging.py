@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
-from enum import Enum
-from typing import Any, TypeAlias, Union
+from typing import Any, Literal, TypeAlias, Union
 
 from conduit.data.datasets.vision.base import CdtVisionDataset
 from ranzen.hydra import reconstruct_cmd
@@ -22,13 +21,13 @@ Run: TypeAlias = Union[  # noqa: UP007
 ]
 
 
-WandbMode = Enum("WandbMode", ["online", "offline", "disabled"])
+WandbMode: TypeAlias = Literal["online", "offline", "disabled"]
 
 
 @dataclass
 class WandbConf:
     name: str | None = None
-    mode: WandbMode = WandbMode.online
+    mode: WandbMode = "online"
     id: str | None = None
     anonymous: bool | None = None
     project: str | None = "support-matching"
@@ -55,7 +54,6 @@ class WandbConf:
         # TODO: not sure whether `reinit` really should be hardcoded
         self.reinit = True
         kwargs = asdict(self)
-        kwargs["mode"] = self.mode.name
         if raw_config is not None:
             raw_config["cmd"] = reconstruct_cmd()
         return wandb.init(**kwargs, config=raw_config)

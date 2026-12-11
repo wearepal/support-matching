@@ -1,7 +1,9 @@
-# usage: +experiment=nih/gdro_poly_gt
+# @package _global_
+
+# usage: +experiment=nih/gdro_gt
 
 defaults:
-    - nih/gdro_poly
+    - /experiment/nih/gdro_poly
     - override /labeller: gt
     - _self_
 

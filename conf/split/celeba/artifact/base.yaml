@@ -1,4 +1,13 @@
+# @package split
 ---
+# Settings shared by the CelebA splits in this directory. Selecting this file directly
+# fails with a missing `artifact_name`: select one of the actual splits instead,
+# e.g. `split=celeba/artifact/no_smiling_females`.
+defaults:
+  - /split/artifact@_here_
+  - _self_
+
+artifact_name: ???
 version: null
 transductive: false
 train_transforms:

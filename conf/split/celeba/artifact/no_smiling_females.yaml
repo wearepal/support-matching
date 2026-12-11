@@ -1,6 +1,6 @@
+# @package split
 ---
 defaults:
-  - artifact
   - /split/celeba/artifact/base@_here_
   - _self_
 

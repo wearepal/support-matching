@@ -3,7 +3,9 @@
 # usage: +experiment=label/nih/sb10_gender_no_finding_kmeans
 
 defaults:
-    - override /ds: nih/gender_no_finding
-    - override /labeller: nih/kmeans
-    - override /split: nih/sb10_gender_no_finding_art
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [nih/gender_no_finding]
+    - override /labeller: [nih/kmeans]
+    - override /split: [nih/sb10_gender_no_finding_art]
     - _self_

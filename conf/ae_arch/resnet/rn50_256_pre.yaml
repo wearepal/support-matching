@@ -1,6 +1,7 @@
+# @package ae_arch
 ---
 defaults:
-  - resnet
+  - /ae_arch/resnet@_here_
   - _self_
 
 version: RN50

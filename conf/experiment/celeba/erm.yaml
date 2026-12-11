@@ -3,7 +3,7 @@
 # usage: +experiment=celeba/erm
 
 defaults:
-    - celeba/fs_base
+    - /experiment/celeba/fs_base
     - override /alg: erm
     - _self_
 

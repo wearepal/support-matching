@@ -1,5 +1,5 @@
 from collections.abc import Callable
-from enum import Enum
+from typing import Final, Literal, TypeAlias
 
 import torch
 from torch import Tensor
@@ -7,17 +7,22 @@ import torch.nn as nn
 import torch.nn.functional as F
 from torch.nn.parameter import Parameter
 
-__all__ = ["Activation", "BiaslessLayerNorm"]
+__all__ = ["Activation", "BiaslessLayerNorm", "NormType", "make_activation", "make_norm"]
 
 
-class Activation(Enum):
-    RELU = (nn.ReLU,)
-    GELU = (nn.GELU,)
-    SELU = (nn.SELU,)
-    SWISH = SILU = (nn.SiLU,)
+Activation: TypeAlias = Literal["RELU", "GELU", "SELU", "SWISH", "SILU"]
 
-    def __init__(self, init: Callable[..., nn.Module]) -> None:
-        self.init = init
+_ACTIVATIONS: Final[dict[Activation, Callable[[], nn.Module]]] = {
+    "RELU": nn.ReLU,
+    "GELU": nn.GELU,
+    "SELU": nn.SELU,
+    "SWISH": nn.SiLU,
+    "SILU": nn.SiLU,
+}
+
+
+def make_activation(activation: Activation) -> nn.Module:
+    return _ACTIVATIONS[activation]()
 
 
 class BiaslessLayerNorm(nn.Module):
@@ -32,9 +37,13 @@ class BiaslessLayerNorm(nn.Module):
         return F.layer_norm(x, normalized_shape=x.shape[-1:], weight=self.gamma, bias=self.beta)
 
 
-class NormType(Enum):
-    BN = (nn.BatchNorm1d,)
-    LN = (BiaslessLayerNorm,)
+NormType: TypeAlias = Literal["BN", "LN"]
 
-    def __init__(self, init: Callable[[int], nn.Module]) -> None:
-        self.init = init
+_NORMS: Final[dict[NormType, Callable[[int], nn.Module]]] = {
+    "BN": nn.BatchNorm1d,
+    "LN": BiaslessLayerNorm,
+}
+
+
+def make_norm(norm: NormType, dim: int) -> nn.Module:
+    return _NORMS[norm](dim)

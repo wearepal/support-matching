@@ -4,11 +4,13 @@
 
 defaults:
     - override /ae_arch: artifact
-    - override /ds: celeba/gender_smiling
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [celeba/gender_smiling]
     - override /labeller: gt
-    - override /split: celeba/artifact/base
+    - override /split: [celeba/artifact/base]
     - override /disc_arch: set
-    - override /scorer: celeba/sm
+    - override /scorer: [celeba/sm]
     - _self_
 
 seed: 0
