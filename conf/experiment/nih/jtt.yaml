@@ -4,7 +4,7 @@
 
 defaults:
     - /experiment/nih/fs_base
-    - override /alg: erm
+    - override /alg: jtt
     - _self_
 
 alg:

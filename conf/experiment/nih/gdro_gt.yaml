@@ -1,4 +1,6 @@
-# usage: +experiment=nih/gdro_poly_gt
+# @package _global_
+
+# usage: +experiment=nih/gdro_gt
 
 defaults:
     - /experiment/nih/gdro_poly

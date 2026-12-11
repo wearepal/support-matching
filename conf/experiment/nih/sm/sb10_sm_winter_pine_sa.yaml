@@ -2,7 +2,7 @@
 
 # usage: +experiment=nih/sb10_sm_winter_pine_sa
 defaults:
-    - /experiment/nih/sb10_sm_winter_pine
+    - /experiment/nih/sm/sb10_sm_winter_pine
     - override /labeller: centroidal_noise
     - _self_
 

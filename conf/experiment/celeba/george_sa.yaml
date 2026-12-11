@@ -1,13 +1,11 @@
 # @package _global_
 
 # GEORGE with sensitivity analysis mediated by the centroidal noiser
-# usage: +experiment=celeba/george_Sa
+# usage: +experiment=celeba/george_sa
 
 defaults:
     - /experiment/celeba/gdro
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /labeller: [celeba/centroidal_noise]
+    - override /labeller: centroidal_noise
     - _self_
 
 labeller:

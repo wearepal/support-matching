@@ -3,7 +3,7 @@
 # usage: +experiment=nih/sb10_ae_baseline
 
 defaults:
-    - /experiment/nih/sb10_sm
+    - /experiment/nih/sm/sb10_sm
     - _self_
 
 alg:

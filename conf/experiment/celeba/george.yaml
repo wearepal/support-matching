@@ -9,8 +9,5 @@ defaults:
     - override /labeller: [celeba/kmeans]
     - _self_
 
-labeller:
-    gpu: ${alg.gpu}
-
 wandb:
     group: george_${split.artifact_name}
