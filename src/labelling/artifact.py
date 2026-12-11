@@ -1,7 +1,7 @@
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
-from typing import Final, cast
+from typing import Final
 
 from loguru import logger
 import numpy as np
@@ -38,7 +38,7 @@ def save_labels_as_artifact(
     artifact_name: str | None = None,
 ) -> str | None:
     if run is None:
-        run = cast(Run | None, wandb.run)
+        run = wandb.run
         if run is None:
             logger.info(
                 f"No active wandb run with which to save an artifact: skipping saving of labels."

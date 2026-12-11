@@ -26,7 +26,7 @@ __all__ = ["NeuralScorer", "NullScorer", "Scorer"]
 _PBAR_COL: Final[str] = "#ffe252"
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def _encode_and_score_recons(
     dl: CdtDataLoader[TernarySample],
     *,
@@ -61,7 +61,7 @@ def _encode_and_score_recons(
     return CdtDataset(x=zy, y=y, s=s), recon_score
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def balanced_accuracy(y_pred: Tensor, *, y_true: Tensor) -> Tensor:
     return cdtm.subclass_balanced_accuracy(y_pred=y_pred, y_true=y_true, s=y_true)
 
@@ -143,7 +143,7 @@ class NeuralScorer(Scorer):
         score = recon_score = self.recon_score_w * 0.5 * (recon_score_tr + recon_score_dep)
         logger.info(f"Aggregate reconstruction score: {recon_score}")
 
-        cross_entropy: Loss = CrossEntropyLoss(reduction=ReductionType.mean)  # type: ignore
+        cross_entropy: Loss = CrossEntropyLoss(reduction=ReductionType.mean)
         classifier = SetClassifier(model=disc, opt=self.opt, criterion=cross_entropy)
         logger.info("Training invariance-scorer")
         classifier.fit(

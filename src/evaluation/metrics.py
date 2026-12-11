@@ -79,7 +79,7 @@ robust_tnr_gap = cdtm.subclasswise_metric(
 )
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def compute_metrics(
     pair: EmEvalPair,
     *,
@@ -113,7 +113,7 @@ def compute_metrics(
     s_t = torch.as_tensor(torch.as_tensor(actual.s, dtype=torch.long))
 
     # compute EthicML metrics
-    predictions._info = {}  # type: ignore
+    predictions._info = {}
     metrics = emm.run_metrics(
         predictions=predictions,
         actual=actual,
@@ -141,7 +141,7 @@ def compute_metrics(
         metrics[name] = fn(y_pred=y_pred_t, y_true=y_true_t, s=s_t).item()
     # replace the slash; it's causing problems
     metrics = {k.replace("/", "÷"): v for k, v in metrics.items()}
-    if exp_name:
+    if exp_name is not None and exp_name != "":
         metrics = prefix_keys(metrics, prefix=exp_name, sep="/")
     if prefix is not None:
         metrics = prefix_keys(metrics, prefix=prefix, sep="/")

@@ -49,7 +49,7 @@ torch = [
   "torchvision>=0.15.2",
 ]
 dev = ["types-tqdm", "pandas-stubs", "python-type-stubs"]
-lint = ["ruff>=0.3.0"]
+lint = ["ruff>=0.3.0", "ty>=1.4.0"]
 
 [tool.uv]
 default-groups = ["dev", "lint"]
@@ -120,18 +120,11 @@ classes = ["MISSING", "LAFTR", "NICOPP"]
   "F401", # unused import
 ]
 
-[tool.pyright]
-pythonVersion = "3.11"
-typeCheckingMode = "strict"
-reportMissingTypeStubs = "none"
-reportUnknownParameterType = "none"
-reportUnknownArgumentType = "none"
-reportUnknownLambdaType = "none"
-reportUnknownVariableType = "none"
-reportUnknownMemberType = "none"
-reportMissingTypeArgument = "none"
-reportUnnecessaryCast = "warning"
-reportUnnecessaryTypeIgnoreComment = "warning"
+[tool.ty.environment]
+python-version = "3.11"
+extra-paths = ["typings"]
+
+[tool.ty.src]
 exclude = [
   "outputs",
   "multirun",
@@ -146,3 +139,12 @@ exclude = [
   "experiments",
   ".venv",
 ]
+
+[tool.ty.rules]
+disjoint-cast = "warn"
+possibly-missing-attribute = "warn"
+possibly-missing-import = "warn"
+possibly-unresolved-reference = "warn"
+truthiness-test-of-none-union = "warn"
+unsound-assignment = "warn"
+unsound-return = "warn"

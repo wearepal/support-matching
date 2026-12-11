@@ -109,7 +109,7 @@ def encode_dataset(
 ) -> InvariantDatasets:
     device = resolve_device(device)
     zy_ls, zs_ls, s_ls, y_ls = [], [], [], []
-    with torch.cuda.amp.autocast(enabled=use_amp):  # type: ignore
+    with torch.cuda.amp.autocast(enabled=use_amp):
         with torch.no_grad():
             for batch in tqdm(dl, desc="Encoding dataset", colour=_PBAR_COL):
                 x = batch.x.to(device, non_blocking=True)
@@ -166,7 +166,7 @@ def visualize_clusters(
     s_count: int,
     title: str | None = None,
     legend: bool = True,
-) -> plt.Figure:  # type: ignore
+) -> plt.Figure:
     if x.shape[1] != 2:
         raise ValueError("Cluster-visualization can only be performed for 2-dimensional inputs.")
     if isinstance(x, Tensor):
@@ -179,7 +179,7 @@ def visualize_clusters(
     classes = np.unique(labels)
     num_classes = len(classes)
     fig, ax = plt.subplots(dpi=100, figsize=(6, 6))
-    cmap = ListedColormap(sns.color_palette("bright", num_classes).as_hex())  # type: ignore
+    cmap = ListedColormap(sns.color_palette("bright", num_classes).as_hex())
     sc = ax.scatter(x[:, 0], x[:, 1], lw=0, s=40, c=labels_ls, cmap=cmap)
     ax.set_xticks([])
     ax.set_yticks([])

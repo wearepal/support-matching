@@ -42,7 +42,7 @@ def compute_accuracy(
     counts = count_cooccurrances(test_group_ids, clusters=clusters)
     row_ind, col_ind = linear_sum_assignment(counts, maximize=True)
     num_corectly_assigned = counts[row_ind, col_ind].sum()
-    return num_corectly_assigned / len(test_group_ids)
+    return float(num_corectly_assigned / len(test_group_ids))
 
 
 def evaluate(

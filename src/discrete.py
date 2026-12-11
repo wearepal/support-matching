@@ -8,7 +8,7 @@ __all__ = ["round_ste", "sample_concrete", "discretize"]
 
 class RoundSTE(Function):
     @staticmethod
-    def forward(ctx: NestedIOFunction, tensor: Tensor) -> Tensor:  # type: ignore
+    def forward(ctx: NestedIOFunction, tensor: Tensor) -> Tensor:
         return tensor.round()
 
     @staticmethod

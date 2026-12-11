@@ -27,4 +27,4 @@ M = TypeVar("M", bound=nn.Module)
 def restore_model(filename: Path, *, model: M) -> tuple[M, int]:
     chkpt = torch.load(filename, map_location=lambda storage, loc: storage)
     model.load_state_dict(chkpt["model"])
-    return model, chkpt["itr"]
+    return model, int(chkpt["itr"])

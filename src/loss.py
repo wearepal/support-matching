@@ -32,7 +32,7 @@ class MixedLoss(nn.Module):
         self.disc_loss_factor = disc_loss_factor
 
     @override
-    def forward(self, input: Tensor, target: Tensor) -> Tensor:  # type: ignore
+    def forward(self, input: Tensor, target: Tensor) -> Tensor:
         disc_loss = input.new_zeros(())
         # for the discrete features do cross entropy loss
         for disc_slice in self.disc_feature_slices:
@@ -62,7 +62,7 @@ class GeneralizedCELoss(nn.Module):
         self.q = q
 
     @override
-    def forward(self, input: Tensor, *, target: Tensor) -> Tensor:  # type: ignore
+    def forward(self, input: Tensor, *, target: Tensor) -> Tensor:
         p = input.softmax(dim=1)
         p_correct = torch.gather(p, 1, torch.unsqueeze(target, 1))
         # modify gradient of cross entropy
@@ -129,7 +129,7 @@ class PolynomialLoss(nn.Module, Loss):
     @override
     def forward(
         self, input: Tensor, *, target: Tensor, instance_weight: Tensor | None = None
-    ) -> Tensor:  # type: ignore
+    ) -> Tensor:
         dim = input.size(1)
         if dim > 2:
             raise ValueError(

@@ -34,10 +34,10 @@ class ClipVisualEncoder(nn.Module):
     ) -> None:
         super().__init__()
         logger.info("Loading CLIP model (downloading if needed)...")
-        import clip  # type: ignore
+        import clip
 
         model, self.transforms = clip.load(
-            name=version.value,  # type: ignore
+            name=version.value,
             device="cpu",
             download_root=download_root,  # type: ignore
         )
@@ -48,7 +48,7 @@ class ClipVisualEncoder(nn.Module):
     def forward(self, x: Tensor) -> Tensor:
         return self.encoder(x)
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def load_from_path(self, fpath: Path | str) -> None:
         fpath = Path(fpath)
         if fpath.exists():
@@ -58,7 +58,7 @@ class ClipVisualEncoder(nn.Module):
         else:
             raise RuntimeError(f"Checkpoint {fpath.resolve()} does not exist.")
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def encode(
         self,
         dm: DataModule,

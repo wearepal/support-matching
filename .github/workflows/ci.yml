@@ -48,10 +48,5 @@ jobs:
           enable-cache: true
       - name: Install dependencies
         run: uv sync --python 3.11 --locked --no-install-project --group torch
-      - name: Set python path for all subsequent actions
-        run: echo "$(pwd)/.venv/bin" >> $GITHUB_PATH
-      - uses: jakebailey/pyright-action@v2
-        with:
-          # don't show warnings
-          level: error
-          extra-args: src
+      - name: Type check with ty
+        run: uv run --no-sync ty check --exit-zero-on-warning --output-format=github src

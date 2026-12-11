@@ -31,7 +31,7 @@ from .utils import none_default
 __all__ = ["Classifier", "SetClassifier"]
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def cat_cpu_flatten(*ls: list[Tensor], dim: int = 0) -> Iterator[Tensor]:
     for ls_ in ls:
         yield torch.cat(ls_, dim=dim).cpu().flatten()
@@ -57,7 +57,7 @@ class Classifier(Model):
         self, data: CdtDataLoader[TernarySample], *, device: torch.device, with_soft: Literal[True]
     ) -> EvalTuple[Tensor, Tensor]: ...
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def predict(
         self,
         data: CdtDataLoader[TernarySample],
@@ -118,13 +118,13 @@ class Classifier(Model):
             batch = next(train_iter)
             batch = batch.to(device, non_blocking=True)
 
-            with torch.cuda.amp.autocast(enabled=use_amp):  # type: ignore
+            with torch.cuda.amp.autocast(enabled=use_amp):
                 loss = self.training_step(batch=batch)
                 log_dict = {"train/loss": to_item(loss)}
 
             if use_amp:  # Apply scaling for mixed-precision training
                 loss = grad_scaler.scale(loss)
-            loss.backward()  # type: ignore
+            loss.backward()
             self.step(grad_scaler=grad_scaler, scaler_update=True)
             self.optimizer.zero_grad()
 
@@ -137,7 +137,7 @@ class Classifier(Model):
                     ):
                         batch = batch.to(device)
                         target = batch.s if pred_s else batch.y
-                        with torch.cuda.amp.autocast(enabled=use_amp):  # type: ignore
+                        with torch.cuda.amp.autocast(enabled=use_amp):
                             logits = self.forward(batch.x)
                         preds_ls.append(hard_prediction(logits))
                         targets_ls.append(target)
@@ -172,7 +172,7 @@ class SetClassifier(Model[SetPredictor]):
 
     criterion: Loss | None = none_default()
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def _fetch_train_data(
         self, *args: tuple[Iterator[S], int], device: torch.device
     ) -> Iterator[_ScSample]:
@@ -214,7 +214,7 @@ class SetClassifier(Model[SetPredictor]):
         for _ in range(steps):
             batches = self._fetch_train_data(*iter_bs_pairs, device=device)
 
-            with torch.cuda.amp.autocast(enabled=use_amp):  # type: ignore
+            with torch.cuda.amp.autocast(enabled=use_amp):
                 loss, accuracy = self.training_step(*batches)
                 log_dict = {"loss": to_item(loss), "accuracy": to_item(accuracy)}
                 if use_wandb:
@@ -222,7 +222,7 @@ class SetClassifier(Model[SetPredictor]):
 
             if use_amp:  # Apply scaling for mixed-precision training
                 loss = grad_scaler.scale(loss)
-            loss.backward()  # type: ignore
+            loss.backward()
             self.step(grad_scaler=grad_scaler, scaler_update=True)
             self.optimizer.zero_grad()
             pbar.set_postfix(**log_dict)  # type: ignore
@@ -231,7 +231,7 @@ class SetClassifier(Model[SetPredictor]):
         pbar.close()
         logger.info("Finished training")
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def predict(
         self, *dls: CdtDataLoader[S], device: torch.device | str, max_steps: int
     ) -> EvalTuple[None, None]:

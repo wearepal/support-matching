@@ -25,6 +25,9 @@ class LossComputer(nn.Module):
     group_counts: Tensor
     group_frac: Tensor
     adj: Tensor
+    adv_probs: Tensor
+    exp_avg_loss: Tensor
+    exp_avg_initialized: Tensor
     processed_data_counts: Tensor
     update_data_counts: Tensor
     update_batch_counts: Tensor
@@ -65,7 +68,7 @@ class LossComputer(nn.Module):
         self.register_buffer("adj", adj)
 
         if is_robust:
-            assert alpha, "alpha must be specified"
+            assert alpha is not None and alpha != 0, "alpha must be specified"
 
         # quantities maintained throughout training
         self.register_buffer("adv_probs", torch.ones(self.n_groups) / self.n_groups)

@@ -32,7 +32,7 @@ class SdCrossEntropyLoss(nn.Module, Loss):
         if isinstance(gamma, ListConfig):
             gamma = list(gamma)
         if loss_fn is None:
-            cross_entropy: Loss = CrossEntropyLoss(reduction=ReductionType.mean)  # type: ignore
+            cross_entropy: Loss = CrossEntropyLoss(reduction=ReductionType.mean)
             loss_fn = cross_entropy
         self.loss_fn = loss_fn
         if isinstance(lambda_, (tuple, list)):
@@ -49,11 +49,11 @@ class SdCrossEntropyLoss(nn.Module, Loss):
         return self.loss_fn.reduction
 
     @reduction.setter
-    def reduction(self, value: ReductionType | str) -> None:  # type: ignore
+    def reduction(self, value: ReductionType | str) -> None:
         self.loss_fn.reduction = value
 
     @override
-    def forward(self, input: Tensor, *, target: Tensor) -> Tensor:  # type: ignore
+    def forward(self, input: Tensor, *, target: Tensor) -> Tensor:
         lambda_ = self.lambda_
         if isinstance(lambda_, Tensor) and lambda_.numel() > 1:
             # one value per class; a single value is shared by all classes

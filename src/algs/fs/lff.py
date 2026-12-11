@@ -35,20 +35,20 @@ class LabelEma(nn.Module, Indexable):
         self.register_buffer("parameter", torch.zeros(len(labels)))
         self.register_buffer("updated", torch.zeros(len(labels)))
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def update(self, data: Tensor, *, index: Tensor | int) -> None:
         self.parameter[index] = (
             self.alpha * self.parameter[index] + (1 - self.alpha * self.updated[index]) * data
         )
         self.updated[index] = 1
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def max_loss(self, label: int) -> Tensor:
         label_index = self.labels == label
         return self.parameter[label_index].max()
 
     @override
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def __getitem__(self, index: IndexType | Tensor) -> Tensor:
         return self.parameter[index].clone()
 
@@ -67,8 +67,7 @@ class IndexedSample(SampleBase[X]):
         yield from (self.x, self.y, self.s, self.idx)
 
     @override
-    # `SampleBase.__add__` in conduit takes `other: Self`, which pyright considers an unsafe override
-    def __add__(self, other: Self) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
+    def __add__(self, other: Self) -> Self:
         copy = self._get_copy(other, is_batched=len(self.y) > 1)
         copy.s = torch.cat([copy.s, other.s], dim=0)
         copy.y = torch.cat([copy.y, other.y], dim=0)

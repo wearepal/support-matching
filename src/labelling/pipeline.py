@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import cast
 from typing_extensions import override
 
 import conduit.metrics as cdtm
@@ -10,7 +9,6 @@ from loguru import logger
 import torch
 from torch import Tensor
 import wandb
-from wandb.wandb_run import Run
 
 from src.data import DataModule
 from src.evaluation.metrics import print_metrics
@@ -100,7 +98,7 @@ class KmeansOnClipEncodings(DcModule, Labeller):
         self._fitted_kmeans = kmeans
         preds = torch.as_tensor(kmeans.predict(encodings.dep.numpy()), dtype=torch.long)
         if self.save_as_artifact:
-            run = cast(Run | None, wandb.run)
+            run = wandb.run
             save_labels_as_artifact(
                 run=run, labels=preds, datamodule=dm, artifact_name=self.artifact_name
             )
@@ -121,7 +119,7 @@ class ClipClassifier(Labeller):
 
     # cache_encoder: bool = False
 
-    @torch.no_grad()  # pyright: ignore
+    @torch.no_grad()
     def evaluate(
         self, g_pred: Tensor, *, g_true: Tensor, use_wandb: bool, prefix: str | None = None
     ) -> dict[str, float]:
@@ -157,7 +155,7 @@ class ClipClassifier(Labeller):
         print_metrics(metrics)
 
         if self.save_as_artifact:
-            run = cast(Run | None, wandb.run)
+            run = wandb.run
             save_labels_as_artifact(
                 run=run, labels=g_pred, datamodule=dm, artifact_name=self.artifact_name
             )

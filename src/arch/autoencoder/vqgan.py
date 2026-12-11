@@ -25,7 +25,7 @@ class Upsample(nn.Module):
         if self.with_conv:
             self.conv = nn.Conv2d(in_channels, in_channels, kernel_size=3, stride=1, padding=1)
 
-    def forward(self, x):  # type: ignore
+    def forward(self, x):
         x = F.interpolate(x, scale_factor=2.0, mode="nearest")
         if self.with_conv:
             x = self.conv(x)
@@ -206,18 +206,18 @@ class Encoder(nn.Module):
         hs = [self.conv_in(x)]
         for i_level in range(self.num_resolutions):
             for i_block in range(self.num_res_blocks):
-                h = self.down[i_level].block[i_block](hs[-1])  # type: ignore
-                if len(self.down[i_level].attn) > 0:  # type: ignore
-                    h = self.down[i_level].attn[i_block](h)  # type: ignore
+                h = self.down[i_level].block[i_block](hs[-1])
+                if len(self.down[i_level].attn) > 0:
+                    h = self.down[i_level].attn[i_block](h)
                 hs.append(h)
             if i_level != self.num_resolutions - 1:
-                hs.append(self.down[i_level].downsample(hs[-1]))  # type: ignore
+                hs.append(self.down[i_level].downsample(hs[-1]))
 
         # middle
         h = hs[-1]
-        h = self.mid.block_1(h)  # type: ignore
-        h = self.mid.attn_1(h)  # type: ignore
-        h = self.mid.block_2(h)  # type: ignore
+        h = self.mid.block_1(h)
+        h = self.mid.attn_1(h)
+        h = self.mid.block_2(h)
 
         # end
         h = self.norm_out(h)
@@ -292,18 +292,18 @@ class Decoder(nn.Module):
         h = self.from_latent(z)
 
         # middle
-        h = self.mid.block_1(h)  # type: ignore
-        h = self.mid.attn_1(h)  # type: ignore
-        h = self.mid.block_2(h)  # type: ignore
+        h = self.mid.block_1(h)
+        h = self.mid.attn_1(h)
+        h = self.mid.block_2(h)
 
         # upsampling
         for i_level in reversed(range(self.num_resolutions)):
             for i_block in range(self.num_res_blocks + 1):
-                h = self.up[i_level].block[i_block](h)  # type: ignore
-                if len(self.up[i_level].attn) > 0:  # type: ignore
-                    h = self.up[i_level].attn[i_block](h)  # type: ignore
+                h = self.up[i_level].block[i_block](h)
+                if len(self.up[i_level].attn) > 0:
+                    h = self.up[i_level].attn[i_block](h)
             if i_level != 0:
-                h = self.up[i_level].upsample(h)  # type: ignore
+                h = self.up[i_level].upsample(h)
 
         # end
         if self.give_pre_end:

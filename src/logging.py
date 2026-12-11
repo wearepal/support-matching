@@ -16,7 +16,7 @@ from src.data.data_module import DataModule
 __all__ = ["WandbConf", "log_attention", "log_images"]
 
 Run: TypeAlias = Union[  # noqa: UP007
-    wandb.sdk.wandb_run.Run,  # type: ignore
+    wandb.sdk.wandb_run.Run,
     wandb.sdk.lib.disabled.RunDisabled,  # type: ignore
     None,
 ]

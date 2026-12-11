@@ -53,7 +53,7 @@ class SupportMatching(AdvSemiSupervisedAlg):
         logging_dict = {}
         total_loss = x_dep.new_zeros(())
 
-        with torch.cuda.amp.autocast(enabled=self.use_amp):  # type: ignore
+        with torch.cuda.amp.autocast(enabled=self.use_amp):
             if self.enc_loss_w > 0:
                 # ============================= recon loss for training set ===========================
                 encoding_tr, enc_loss_tr, logging_dict_tr = comp.ae.training_step(
@@ -110,7 +110,7 @@ class SupportMatching(AdvSemiSupervisedAlg):
             x_tr = self._sample_tr(iterator_tr).x
             x_dep = self._sample_dep(iterator_dep)
 
-            with torch.cuda.amp.autocast(enabled=self.use_amp):  # type: ignore
+            with torch.cuda.amp.autocast(enabled=self.use_amp):
                 with torch.no_grad():
                     encoding_tr = comp.ae.encode(x_tr)
                     encoding_dep = comp.ae.encode(x_dep)

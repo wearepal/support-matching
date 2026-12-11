@@ -60,7 +60,7 @@ class Encodings:
         return enc
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def generate_encodings(
     dm: DataModule,
     *,
@@ -101,7 +101,7 @@ def generate_encodings(
     return encodings
 
 
-@torch.no_grad()  # pyright: ignore
+@torch.no_grad()
 def encode_with_group_ids(
     model: nn.Module, *, dl: CdtDataLoader[TernarySample[Tensor]], device: str | torch.device
 ) -> tuple[Tensor, Tensor]:

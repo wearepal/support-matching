@@ -36,8 +36,8 @@ class EvalTuple(Generic[S, P]):
     y_true: Tensor
     _: KW_ONLY
     y_pred: Tensor
-    s: S = None  # pyright: ignore
-    probs: P = None  # pyright: ignore
+    s: S = None  # ty: ignore[invalid-assignment]
+    probs: P = None  # ty: ignore[invalid-assignment]
 
     @property
     def group_ids(self) -> Tensor:
@@ -75,7 +75,7 @@ def group_id_to_label(
     elif label == "s":
         return group_id % s_count
     if isinstance(group_id, Tensor):
-        return group_id.div(s_count, rounding_mode="floor")
+        return group_id.div(s_count, rounding_mode="floor")  # ty: ignore[invalid-explicit-return]
     return group_id // s_count
 
 

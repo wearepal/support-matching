@@ -87,7 +87,7 @@ These are the checks that CI runs:
 ```sh
 uv run ruff format --diff .
 uv run ruff check .
-uvx pyright --pythonpath .venv/bin/python src
+uv run ty check --exit-zero-on-warning src
 ```
 
 ## Quick end-to-end runs

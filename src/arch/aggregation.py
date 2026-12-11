@@ -45,7 +45,7 @@ class BatchAggregator(DcModule):
 @dataclass(repr=False, eq=False)
 class BagMean(BatchAggregator):
     @override
-    def forward(self, inputs: Tensor) -> Tensor:  # type: ignore
+    def forward(self, inputs: Tensor) -> Tensor:
         inputs_batched = self.batch_to_bags(inputs)
         return inputs_batched.mean(1)
 
@@ -63,7 +63,7 @@ class FeedForward(nn.Module):
         )
 
     @override
-    def forward(self, x) -> Tensor:  # type: ignore
+    def forward(self, x) -> Tensor:
         return self.net(x)
 
 
@@ -95,7 +95,7 @@ class AttentionBlock(nn.Module):
         self.post_attn = nn.Linear(self.embed_dim, self.dim) if project_out else nn.Identity()
         self.ffw = FeedForward(dim=self.dim, hidden_dim=self.dim)
 
-    def forward(self, inputs: Tensor) -> Tensor:  # type: ignore
+    def forward(self, inputs: Tensor) -> Tensor:
         qkv = self.to_qkv(inputs)
         qkv = batch_to_bags(
             qkv, batch_size=self.batch_size
@@ -159,7 +159,7 @@ class KvqAggregator(BatchAggregator):
         self.blocks: nn.Sequential = nn.Sequential(*blocks)
 
     @override
-    def forward(self, inputs: Tensor) -> Tensor:  # type: ignore
+    def forward(self, inputs: Tensor) -> Tensor:
         return self.blocks(inputs)
 
 
@@ -179,7 +179,7 @@ class GatedAggregator(BatchAggregator):
         nn.init.xavier_normal_(self.w)
 
     @override
-    def forward(self, inputs: Tensor) -> Tensor:  # type: ignore
+    def forward(self, inputs: Tensor) -> Tensor:
         inputs = inputs.flatten(start_dim=1)
         logits = torch.tanh(inputs @ self.v.t()) * torch.sigmoid(inputs @ self.u.t()) @ self.w.t()
         logits_batched = self.batch_to_bags(logits)

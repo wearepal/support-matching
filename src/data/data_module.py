@@ -252,7 +252,7 @@ class DataModule:
         # To make all subgroups effectively the same size, we first scale everything by the least common
         # multiplier and then we divide by the number of subgroups to get the final multiplier.
         largest_multiplier = lcm(num_subgroups_per_y.values())
-        multipliers = {}
+        multipliers: dict[int, int] = {}
         for group_id in unique_ids:
             num_subgroups = num_subgroups_per_y[
                 group_id_to_label(group_id=group_id, s_count=card_s, label="y")

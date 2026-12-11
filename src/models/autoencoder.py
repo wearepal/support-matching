@@ -166,7 +166,7 @@ class SplitLatentAe(Model[AePair]):
             split_encoding = replace(split_encoding, zs=s_.float())
 
         decoding = self.model.decode(split_encoding.join())
-        if mode in ("hard", "relaxed") and self.feature_group_slices:
+        if mode in ("hard", "relaxed") and self.feature_group_slices is not None:
             discrete_outputs_ls: list[Tensor] = []
             stop_index = 0
             #   Sample from discrete variables using the straight-through-estimator

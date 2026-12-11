@@ -5,7 +5,7 @@ from enum import Enum
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
-from typing import Any, Final, TypedDict, cast
+from typing import Any, Final, TypedDict
 from typing_extensions import override
 
 from conduit.data.constants import IMAGENET_STATS
@@ -118,7 +118,7 @@ def save_split_inds_as_artifact(
     artifact_name: str | None = None,
 ) -> str | None:
     if run is None:
-        run = cast(Run | None, wandb.run)
+        run = wandb.run
         if run is None:
             logger.info(
                 f"No active wandb run with which to save an artifact: skipping saving of splits."

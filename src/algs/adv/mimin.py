@@ -35,7 +35,7 @@ class MiMin(AdvSemiSupervisedAlg):
         # Compute losses for the encoder.
         logging_dict = {}
 
-        with torch.cuda.amp.autocast(enabled=self.use_amp):  # type: ignore
+        with torch.cuda.amp.autocast(enabled=self.use_amp):
             # ============================= recon loss for training set ===========================
             encoding_t, enc_loss_tr, logging_dict_tr = comp.ae.training_step(
                 batch_tr.x,
@@ -78,7 +78,7 @@ class MiMin(AdvSemiSupervisedAlg):
     ) -> tuple[Tensor, dict[str, float]]:
         """Train the discriminator while keeping the encoder fixed."""
         batch_tr = self._sample_tr(iterator_tr)
-        with torch.cuda.amp.autocast(enabled=self.use_amp):  # type: ignore
+        with torch.cuda.amp.autocast(enabled=self.use_amp):
             with torch.no_grad():
                 encoding_tr = comp.ae.encode(batch_tr.x)
 
