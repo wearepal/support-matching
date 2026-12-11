@@ -3,7 +3,8 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import partial
 from pathlib import Path
-from typing_extensions import Self, TypeAliasType
+from typing import Self
+from typing_extensions import TypeAliasType
 
 from conduit import metrics as cdtm
 from conduit.models.utils import prefix_keys

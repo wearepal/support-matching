@@ -1,7 +1,6 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import TypedDict
-from typing_extensions import Self
+from typing import Self, TypedDict
 
 from conduit.data import TernarySample
 from conduit.data.datasets import CdtDataLoader

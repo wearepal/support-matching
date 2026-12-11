@@ -4,8 +4,7 @@ from dataclasses import dataclass, field
 from enum import Enum, auto
 from functools import partial, reduce
 from math import gcd
-from typing import TYPE_CHECKING
-from typing_extensions import Self
+from typing import TYPE_CHECKING, Self
 
 import albumentations as A
 from conduit.data import IMAGENET_STATS

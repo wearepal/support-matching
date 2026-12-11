@@ -1,7 +1,6 @@
 from collections.abc import Iterable
 from dataclasses import dataclass
-from typing import Any, final
-from typing_extensions import Self
+from typing import Any, Self, final
 
 from torch import nn
 from torch.nn.parameter import Parameter

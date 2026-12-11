@@ -2,7 +2,7 @@
 
 Code for the paper [Addressing Attribute Bias with Adversarial Support-Matching](https://openreview.net/forum?id=JYbnJ92TJf).
 
-Requires Python 3.10+.
+Requires Python 3.11+.
 
 # Installation
 
@@ -12,6 +12,13 @@ then please install this from [pytorch.org](https://pytorch.org/) as required.
 If so, it's recommended that you do this first.
 
 You can install this package, with dependencies, with `pip install .`.
+
+Alternatively, use [uv](https://docs.astral.sh/uv/) to install the locked dependencies
+(add `--group torch` to also install PyTorch and related packages):
+
+```sh
+uv sync --group torch
+```
 
 ## Running Experiments
 
