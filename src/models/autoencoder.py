@@ -2,8 +2,8 @@ from collections.abc import Callable
 from dataclasses import dataclass, replace
 from enum import Enum, auto
 from functools import cached_property
-from typing import Literal, NamedTuple
-from typing_extensions import Self, override
+from typing import Literal, NamedTuple, Self
+from typing_extensions import override
 
 import torch
 from torch import Tensor

@@ -1,4 +1,5 @@
 from collections.abc import Callable
+from dataclasses import dataclass
 from typing_extensions import override
 
 import torch
@@ -6,7 +7,9 @@ from torch import Tensor
 import torch.nn as nn
 import torch.nn.functional as F
 
-__all__ = ["LinearResNet"]
+from .base import BackboneFactory, BackboneFactoryOut
+
+__all__ = ["LinearResNet", "LinearResNetModel"]
 
 
 class _LinearResidualBlock(nn.Module):
@@ -53,7 +56,7 @@ class _LinearResidualBlock(nn.Module):
         return inputs + temps
 
 
-class LinearResNet(nn.Module):
+class LinearResNetModel(nn.Module):
     """A general-purpose residual network. Works only with 1-dim inputs."""
 
     def __init__(
@@ -87,10 +90,31 @@ class LinearResNet(nn.Module):
         self.final_layer = nn.Linear(planes, planes)
 
     @override
-    def forward(self, inputs: Tensor, *, context: Tensor | None) -> Tensor:
+    def forward(self, inputs: Tensor, *, context: Tensor | None = None) -> Tensor:
         if context is not None:
             inputs = torch.cat((inputs, context), dim=1)
         temps = self.initial_layer(inputs)
         for block in self.blocks:
             temps = block(temps, context=context)
         return self.final_layer(temps)
+
+
+@dataclass
+class LinearResNet(BackboneFactory):
+    """Factory for a residual network of linear layers. Works only with 1-dim inputs."""
+
+    planes: int = 128
+    num_blocks: int = 2
+    dropout_prob: float = 0.0
+    use_batch_norm: bool = False
+
+    @override
+    def __call__(self, input_dim: int) -> BackboneFactoryOut[LinearResNetModel]:
+        model = LinearResNetModel(
+            in_planes=input_dim,
+            planes=self.planes,
+            num_blocks=self.num_blocks,
+            dropout_probability=self.dropout_prob,
+            use_batch_norm=self.use_batch_norm,
+        )
+        return model, self.planes

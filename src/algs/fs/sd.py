@@ -54,7 +54,10 @@ class SdCrossEntropyLoss(nn.Module, Loss):
 
     @override
     def forward(self, input: Tensor, *, target: Tensor) -> Tensor:  # type: ignore
-        lambda_ = self.lambda_[target] if isinstance(self.lambda_, Tensor) else self.lambda_
+        lambda_ = self.lambda_
+        if isinstance(lambda_, Tensor) and lambda_.numel() > 1:
+            # one value per class; a single value is shared by all classes
+            lambda_ = lambda_[target]
         loss = self.loss_fn(input, target=target)
         reg = 0.5 * reduce(
             lambda_ * (input - self.gamma).square().sum(dim=1),

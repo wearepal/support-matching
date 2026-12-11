@@ -101,7 +101,7 @@ class SupMatchRelay(BaseRelay):
         run = self.wandb.init(raw_config, (ds, self.labeller, self.ae_arch, self.disc_arch))
         dm = self.init_dm(ds, self.labeller, device=self.alg.device)
         # dm.print_statistics()
-        match dm.dim_x:
+        match tuple(dm.dim_x):
             case (c,):
                 input_shape = (c, 0, 0)
             case (c, h, w):

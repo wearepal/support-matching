@@ -9,6 +9,7 @@ import torch.nn as nn
 
 from src.data import DataModule, EvalTuple
 from src.models import Classifier
+from src.models.utils import none_default
 
 from .base import FsAlg
 
@@ -19,7 +20,7 @@ __all__ = ["Jtt"]
 class Jtt(FsAlg):
     id_steps: float | int = 0.02
     lambda_uw: float | None = None
-    criterion: Any = None  # Optional[Loss]
+    criterion: Any = none_default()  # Optional[Loss]
 
     def __post_init__(self) -> None:
         if isinstance(self.id_steps, float):
