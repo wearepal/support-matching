@@ -2,8 +2,7 @@
 
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Any, Literal, TypeAlias
-from typing_extensions import override
+from typing import Any, Literal, TypeAlias, override
 
 from conduit.data.datasets.vision import NICOPP, NicoPPTarget
 from conduit.fair.data.datasets import (

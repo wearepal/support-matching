@@ -36,5 +36,5 @@ def sample_concrete(logits: Tensor, *, temperature: float) -> Tensor:
         Concrete = td.RelaxedBernoulli
     else:
         Concrete = td.RelaxedOneHotCategorical
-    concrete = Concrete(logits=logits, temperature=temperature)
-    return concrete.rsample()  # type: ignore
+    concrete = Concrete(logits=logits, temperature=temperature)  # type: ignore
+    return concrete.rsample()

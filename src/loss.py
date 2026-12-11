@@ -1,6 +1,5 @@
 import math
-from typing import Literal, TypeAlias
-from typing_extensions import override
+from typing import Literal, TypeAlias, override
 
 from conduit.types import Loss
 from ranzen import str_to_enum

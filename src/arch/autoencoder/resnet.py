@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import Literal, TypeAlias, cast
-from typing_extensions import override
+from typing import Literal, TypeAlias, cast, override
 
 import torch
 from torch import Tensor, nn
@@ -436,9 +435,9 @@ class ResNetAE(AeFactory):
     def __call__(self, input_shape: tuple[int, int, int]) -> AePair:
         encoder: ResNetEncoder | tvm.ResNet
         if self.pretrained_enc:
-            assert (
-                self.first_conv and self.maxpool1
-            ), "for pretrained encoder, first_conv and maxpool1 have to be true"
+            assert self.first_conv and self.maxpool1, (
+                "for pretrained encoder, first_conv and maxpool1 have to be true"
+            )
             depth = self.version.removeprefix("RN")
             weights_enum_name = f"ResNet{depth}_Weights"
             weights = getattr(tvm, weights_enum_name).DEFAULT

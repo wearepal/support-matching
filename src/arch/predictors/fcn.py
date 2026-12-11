@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import Generic, Literal, TypeAlias, TypeVar
-from typing_extensions import override
+from typing import Generic, Literal, TypeAlias, TypeVar, override
 
 from torch import Tensor
 import torch.nn as nn

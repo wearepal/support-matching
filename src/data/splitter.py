@@ -4,8 +4,7 @@ from dataclasses import dataclass
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
-from typing import Any, Final, Literal, TypeAlias, TypedDict
-from typing_extensions import override
+from typing import Any, Final, Literal, TypeAlias, TypedDict, override
 
 from conduit.data.constants import IMAGENET_STATS
 from conduit.data.datasets import random_split
@@ -179,8 +178,7 @@ class RandomSplitter(_VisionDataSplitter):
         train_data = dataset.subset(train_inds)
         if self.train_subsampling_props is not None:
             logger.info(
-                "Subsampling training set with proportions:\n\t"
-                f"{str(self.train_subsampling_props)}"
+                f"Subsampling training set with proportions:\n\t{str(self.train_subsampling_props)}"
             )
             train_inds_ss = torch.as_tensor(
                 stratified_split(
@@ -198,8 +196,7 @@ class RandomSplitter(_VisionDataSplitter):
         dep_data = dataset.subset(dep_inds)
         if self.dep_subsampling_props is not None:
             logger.info(
-                "Subsampling deployment set with proportions:\n\t"
-                f"{str(self.dep_subsampling_props)}"
+                f"Subsampling deployment set with proportions:\n\t{str(self.dep_subsampling_props)}"
             )
             dep_inds_ss = torch.as_tensor(
                 stratified_split(

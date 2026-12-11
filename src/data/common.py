@@ -3,8 +3,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 import platform
-from typing import Final, Generic, TypeVar
-from typing_extensions import TypeAliasType
+from typing import Final, Generic, TypeAliasType, TypeVar
 
 from conduit.data import LoadedData, TernarySample, UnloadedData
 from conduit.data.datasets import CdtDataset

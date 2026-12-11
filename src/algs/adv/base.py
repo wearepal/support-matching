@@ -2,8 +2,7 @@ from abc import abstractmethod
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import ClassVar, Generic, Literal, Self, TypeVar
-from typing_extensions import TypeAliasType
+from typing import ClassVar, Generic, Literal, Self, TypeAliasType, TypeVar
 
 from conduit.data.structures import SampleBase, TernarySample
 from conduit.metrics import accuracy
@@ -218,7 +217,7 @@ class AdvSemiSupervisedAlg(Algorithm):
 
     def backward(self, loss: Tensor) -> None:
         if self.grad_scaler is not None:  # Apply scaling for mixed-precision training
-            loss = self.grad_scaler.scale(loss)  # type: ignore
+            loss = self.grad_scaler.scale(loss)
         loss.backward()
 
     def _predictor_loss(

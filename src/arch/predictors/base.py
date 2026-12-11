@@ -1,7 +1,6 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass
-from typing import TypeVar
-from typing_extensions import TypeAliasType
+from typing import TypeAliasType, TypeVar
 
 import torch.nn as nn
 

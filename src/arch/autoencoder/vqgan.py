@@ -1,7 +1,7 @@
 # Code derived from https://github.com/CompVis/taming-transformers/tree/master/taming/models
 from collections.abc import Sequence
 from dataclasses import dataclass
-from typing_extensions import override
+from typing import Any, override
 
 import numpy as np
 import torch
@@ -187,7 +187,7 @@ class Encoder(nn.Module):
             self.down.append(down)
 
         # middle
-        self.mid = nn.Module()
+        self.mid: Any = nn.Module()
         self.mid.block_1 = ResnetBlock(in_channels=block_in, out_channels=block_in, dropout=dropout)
         self.mid.attn_1 = AttnBlock(block_in)
         self.mid.block_2 = ResnetBlock(in_channels=block_in, out_channels=block_in, dropout=dropout)
@@ -205,13 +205,14 @@ class Encoder(nn.Module):
         # downsampling
         hs = [self.conv_in(x)]
         for i_level in range(self.num_resolutions):
+            down: Any = self.down[i_level]
             for i_block in range(self.num_res_blocks):
-                h = self.down[i_level].block[i_block](hs[-1])
-                if len(self.down[i_level].attn) > 0:
-                    h = self.down[i_level].attn[i_block](h)
+                h = down.block[i_block](hs[-1])
+                if len(down.attn) > 0:
+                    h = down.attn[i_block](h)
                 hs.append(h)
             if i_level != self.num_resolutions - 1:
-                hs.append(self.down[i_level].downsample(hs[-1]))
+                hs.append(down.downsample(hs[-1]))
 
         # middle
         h = hs[-1]
@@ -257,7 +258,7 @@ class Decoder(nn.Module):
         )
 
         # middle
-        self.mid = nn.Module()
+        self.mid: Any = nn.Module()
         self.mid.block_1 = ResnetBlock(in_channels=block_in, out_channels=block_in, dropout=dropout)
         self.mid.attn_1 = AttnBlock(block_in)
         self.mid.block_2 = ResnetBlock(in_channels=block_in, out_channels=block_in, dropout=dropout)
@@ -298,12 +299,13 @@ class Decoder(nn.Module):
 
         # upsampling
         for i_level in reversed(range(self.num_resolutions)):
+            up: Any = self.up[i_level]
             for i_block in range(self.num_res_blocks + 1):
-                h = self.up[i_level].block[i_block](h)
-                if len(self.up[i_level].attn) > 0:
-                    h = self.up[i_level].attn[i_block](h)
+                h = up.block[i_block](h)
+                if len(up.attn) > 0:
+                    h = up.attn[i_block](h)
             if i_level != 0:
-                h = self.up[i_level].upsample(h)
+                h = up.upsample(h)
 
         # end
         if self.give_pre_end:

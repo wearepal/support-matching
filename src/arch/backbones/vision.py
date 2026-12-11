@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import TYPE_CHECKING, Final, Literal, TypeAlias, Union, cast
-from typing_extensions import override
+from typing import TYPE_CHECKING, Final, Literal, TypeAlias, cast, override
 
 import timm
 import torch.nn as nn
@@ -92,10 +91,13 @@ class ConvNeXt(BackboneFactory):
 
     @override
     def __call__(self, input_dim: int) -> BackboneFactoryOut[nn.Sequential]:
-        classifier: "tm.ConvNeXt" = timm.create_model(
-            _CONVNEXT_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+        classifier = cast(
+            "tm.ConvNeXt",
+            timm.create_model(
+                _CONVNEXT_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
         out_dim = classifier.num_features
         pooling_module = nn.Sequential(
@@ -157,11 +159,14 @@ class ViT(BackboneFactory):
     checkpoint_path: str = ""
 
     @override
-    def __call__(self, input_dim: int) -> BackboneFactoryOut["tm.VisionTransformer"]:
-        model: "tm.VisionTransformer" = timm.create_model(
-            _VIT_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+    def __call__(self, input_dim: int) -> BackboneFactoryOut[tm.VisionTransformer]:
+        model = cast(
+            "tm.VisionTransformer",
+            timm.create_model(
+                _VIT_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
         model.head = nn.Identity()
         return model, model.num_features
@@ -189,13 +194,16 @@ class Swin(BackboneFactory):
     checkpoint_path: str = ""
 
     @override
-    def __call__(self, input_dim: int) -> BackboneFactoryOut["tm.SwinTransformer"]:
-        model: "tm.SwinTransformer" = timm.create_model(
-            _SWIN_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+    def __call__(self, input_dim: int) -> BackboneFactoryOut[tm.SwinTransformer]:
+        model = cast(
+            "tm.SwinTransformer",
+            timm.create_model(
+                _SWIN_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
-        model.head = nn.Identity()
+        model.head = nn.Identity()  # type: ignore
         return model, model.num_features
 
 
@@ -249,11 +257,14 @@ class SwinV2(BackboneFactory):
     @override
     def __call__(
         self, input_dim: int
-    ) -> BackboneFactoryOut[Union["tm.SwinTransformerV2", "tm.SwinTransformerV2Cr"]]:
-        model: "tm.SwinTransformerV2 | tm.SwinTransformerV2Cr" = timm.create_model(
-            _SWINV2_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+    ) -> BackboneFactoryOut[tm.SwinTransformerV2 | tm.SwinTransformerV2Cr]:
+        model = cast(
+            "tm.SwinTransformerV2 | tm.SwinTransformerV2Cr",
+            timm.create_model(
+                _SWINV2_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
         if self.freeze_patch_embedder:
             for param in model.patch_embed.parameters():
@@ -290,11 +301,14 @@ class Beit(BackboneFactory):
     out_dim: int = 0
 
     @override
-    def __call__(self, input_dim: int) -> BackboneFactoryOut["tm.Beit"]:
-        model: "tm.Beit" = timm.create_model(
-            _BEIT_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+    def __call__(self, input_dim: int) -> BackboneFactoryOut[tm.Beit]:
+        model = cast(
+            "tm.Beit",
+            timm.create_model(
+                _BEIT_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
         model.reset_classifier(num_classes=self.out_dim)
         out_dim = self.out_dim if self.out_dim > 0 else model.num_features
@@ -346,11 +360,14 @@ class NfNet(BackboneFactory):
     out_dim: int = 0
 
     @override
-    def __call__(self, input_dim: int) -> BackboneFactoryOut["tm.NormFreeNet"]:
-        model: "tm.NormFreeNet" = timm.create_model(
-            _NFNET_MODEL_NAMES[self.version],
-            pretrained=self.pretrained,
-            checkpoint_path=self.checkpoint_path,
+    def __call__(self, input_dim: int) -> BackboneFactoryOut[tm.NormFreeNet]:
+        model = cast(
+            "tm.NormFreeNet",
+            timm.create_model(
+                _NFNET_MODEL_NAMES[self.version],
+                pretrained=self.pretrained,
+                checkpoint_path=self.checkpoint_path,
+            ),
         )
         model.head = nn.Sequential(nn.AdaptiveAvgPool2d(1), nn.Flatten())  # type: ignore
         model.reset_classifier(num_classes=self.out_dim)

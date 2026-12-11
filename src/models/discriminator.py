@@ -1,6 +1,5 @@
 from dataclasses import dataclass, field
-from typing import Literal, Protocol, TypeAlias
-from typing_extensions import override
+from typing import Literal, Protocol, TypeAlias, override
 
 import torch
 from torch import Tensor

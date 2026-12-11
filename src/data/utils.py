@@ -1,7 +1,6 @@
 from collections.abc import Iterator
 from dataclasses import KW_ONLY, dataclass
-from typing import Any, Generic, Literal, overload
-from typing_extensions import NamedTuple, TypeVar
+from typing import Any, Generic, Literal, NamedTuple, TypeVar, overload
 
 from conduit.data.datasets.utils import infer_sample_cls
 from conduit.data.structures import SampleBase

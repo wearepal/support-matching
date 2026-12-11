@@ -1,7 +1,6 @@
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Any, Final, Literal, TypeAlias
-from typing_extensions import override
+from typing import Any, Final, Literal, TypeAlias, override
 
 from conduit.data.datasets.vision import CdtVisionDataset
 import pandas as pd
@@ -127,6 +126,6 @@ class NIHChestXRayDataset(CdtVisionDataset):
                 findings_ml = 1 - findings_ml
         y = torch.as_tensor(findings_ml.to_numpy(), dtype=torch.long)
         image_index_flat = self.root.glob("*/*/*")
-        self.metadata["Image Index"] = sorted(list(image_index_flat))
+        self.metadata["Image Index"] = sorted(list(image_index_flat))  # type: ignore
         x = self.metadata["Image Index"].to_numpy()
         super().__init__(image_dir=self.root, x=x, s=s, y=y, transform=cfg.transform)

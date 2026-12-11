@@ -4,8 +4,7 @@ from enum import Enum, auto
 import math
 import operator
 from pathlib import Path
-from typing import ClassVar, Final, NamedTuple, TypedDict, TypeVar
-from typing_extensions import TypeAliasType
+from typing import ClassVar, Final, NamedTuple, TypeAliasType, TypedDict, TypeVar
 
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes

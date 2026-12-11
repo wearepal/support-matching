@@ -1,8 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, replace
 from functools import cached_property
-from typing import Final, Literal, NamedTuple, Self, TypeAlias
-from typing_extensions import override
+from typing import Final, Literal, NamedTuple, Self, TypeAlias, override
 
 import torch
 from torch import Tensor

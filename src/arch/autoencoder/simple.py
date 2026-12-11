@@ -1,5 +1,5 @@
 from dataclasses import dataclass
-from typing_extensions import override
+from typing import override
 
 import torch.nn as nn
 
