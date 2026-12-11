@@ -34,6 +34,7 @@ class MiMinRelay(BaseRelay):
             {"ae_arch": "simple"},
             {"ds": "cmnist"},
             {"labeller": "none"},
+            {"split": "random"},
         ]
     )
 
