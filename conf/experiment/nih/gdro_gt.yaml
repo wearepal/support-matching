@@ -1,7 +1,7 @@
 # usage: +experiment=nih/gdro_poly_gt
 
 defaults:
-    - nih/gdro_poly
+    - /experiment/nih/gdro_poly
     - override /labeller: gt
     - _self_
 

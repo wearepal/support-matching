@@ -3,10 +3,12 @@
 # usage: +experiment=celeba/sm/pt
 
 defaults:
-    - override /ds: celeba/gender_smiling
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [celeba/gender_smiling]
     - override /labeller: gt
-    - override /split: celeba/artifact/base
-    - override /ae_arch: vqgan/imagenet
+    - override /split: [celeba/artifact/base]
+    - override /ae_arch: [vqgan/imagenet]
     - override /disc_arch: set
     - override /scorer: none
 

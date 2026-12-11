@@ -3,9 +3,11 @@
 # usage: +experiment=celeba/fs_base
 
 defaults:
-    - override /ds: celeba/gender_smiling
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [celeba/gender_smiling]
     - override /labeller: none
-    - override /split: celeba/artifact/base
+    - override /split: [celeba/artifact/base]
     - override /backbone: resnet
     # - override /predictor: fcn
     - _self_

@@ -1,3 +1,4 @@
+# @package split
 ---
 defaults:
   - /split/random@_here_

@@ -1,10 +1,9 @@
 from collections import defaultdict
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass, field
-from enum import Enum, auto
 from functools import partial, reduce
 from math import gcd
-from typing import TYPE_CHECKING, Self
+from typing import TYPE_CHECKING, Literal, Self, TypeAlias
 
 import albumentations as A
 from conduit.data import IMAGENET_STATS
@@ -42,15 +41,13 @@ def lcm(denominators: Iterable[int]) -> int:
     return reduce(lambda a, b: a * b // gcd(a, b), denominators)
 
 
-class StratSamplerType(Enum):
-    """How is stratified batch sampling realized?"""
+StratSamplerType: TypeAlias = Literal["exact", "approx_group", "approx_class"]
+"""How is stratified batch sampling realized?
 
-    exact = auto()
-    """Each bag contains all groups."""
-    approx_group = auto()
-    """For each class, sample as many subgroups as there are subgroups in total."""
-    approx_class = auto()
-    """Only sample one subgroup per class."""
+- ``exact``: Each bag contains all groups.
+- ``approx_group``: For each class, sample as many subgroups as there are subgroups in total.
+- ``approx_class``: Only sample one subgroup per class.
+"""
 
 
 @dataclass
@@ -60,7 +57,7 @@ class DataModuleConf:
     batch_size_tr: int = 1
     batch_size_te: int | None = None
     num_samples_per_group_per_bag: int = 1
-    stratified_sampler: StratSamplerType = StratSamplerType.exact
+    stratified_sampler: StratSamplerType = "exact"
     use_y_for_dep_bags: bool = False
     """If True, the code may use ground-truth y labels to construct stratified deployment bags."""
 
@@ -265,11 +262,11 @@ class DataModule:
     def _get_balanced_sampler(
         self, group_ids: Tensor, *, batch_size: int
     ) -> StratifiedBatchSampler | ApproxStratBatchSampler:
-        if self.cfg.stratified_sampler is StratSamplerType.exact:
+        if self.cfg.stratified_sampler == "exact":
             return self._make_stratified_sampler(group_ids, batch_size=batch_size)
 
         num_samples_effective = self.cfg.num_samples_per_group_per_bag * batch_size
-        if self.cfg.stratified_sampler is StratSamplerType.approx_group:
+        if self.cfg.stratified_sampler == "approx_group":
             batch_sampler_fn = partial(
                 ApproxStratBatchSampler, num_samples_per_group=num_samples_effective
             )
@@ -361,7 +358,7 @@ class DataModule:
                     self.deployment_ids, batch_size=batch_size
                 )
             else:
-                if self.cfg.stratified_sampler is not StratSamplerType.exact:
+                if self.cfg.stratified_sampler != "exact":
                     logger.info(
                         "warning: train batches and deployment batches"
                         " are using different batch samplers"

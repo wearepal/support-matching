@@ -1,11 +1,10 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
 from dataclasses import dataclass
-from enum import Enum
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
-from typing import Any, Final, TypedDict
+from typing import Any, Final, Literal, TypeAlias, TypedDict
 from typing_extensions import override
 
 from conduit.data.constants import IMAGENET_STATS
@@ -287,12 +286,12 @@ class SplitFromArtifact(_VisionDataSplitter):
         return TrainDepTestSplit(train=train_data, deployment=dep_data, test=test_data)
 
 
-class TabularTform(Enum):
-    zscore_normalize = (ZScoreNormalize,)
-    minmax_normalize = (MinMaxNormalize,)
+TabularTform: TypeAlias = Literal["zscore_normalize", "minmax_normalize"]
 
-    def __init__(self, tform: Callable[[], TabularNormalize]) -> None:
-        self.tf = tform
+_TABULAR_TFORMS: Final[dict[TabularTform, Callable[[], TabularNormalize]]] = {
+    "zscore_normalize": ZScoreNormalize,
+    "minmax_normalize": MinMaxNormalize,
+}
 
 
 @dataclass(eq=False)
@@ -303,7 +302,7 @@ class TabularSplitter(DataSplitter):
     train_props: dict[int, dict[int, float]] | None = None
     dep_prop: float = 0.2
     test_prop: float = 0.1
-    transform: TabularTform | None = TabularTform.zscore_normalize
+    transform: TabularTform | None = "zscore_normalize"
 
     @override
     def __call__(self, dataset: D) -> TrainDepTestSplit[D]:
@@ -317,7 +316,7 @@ class TabularSplitter(DataSplitter):
             seed=self.seed,
         )
         if some(tf_type := self.transform):
-            tf = tf_type.tf()
+            tf = _TABULAR_TFORMS[tf_type]()
             train.fit_transform_(tf)
             dep.transform_(tf)
             test.transform_(tf)

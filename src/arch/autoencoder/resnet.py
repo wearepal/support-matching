@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from enum import Enum
-from typing import cast
+from typing import Literal, TypeAlias, cast
 from typing_extensions import override
 
 import torch
@@ -422,15 +421,13 @@ def resnet50_decoder(
     )
 
 
-class ResNetVersion(Enum):
-    RN18 = "18"
-    RN50 = "50"
+ResNetVersion: TypeAlias = Literal["RN18", "RN50"]
 
 
 @dataclass
 class ResNetAE(AeFactory):
     latent_dim: int = 128
-    version: ResNetVersion = ResNetVersion.RN18
+    version: ResNetVersion = "RN18"
     first_conv: bool = False
     maxpool1: bool = False
     pretrained_enc: bool = False
@@ -442,16 +439,17 @@ class ResNetAE(AeFactory):
             assert (
                 self.first_conv and self.maxpool1
             ), "for pretrained encoder, first_conv and maxpool1 have to be true"
-            weights_enum_name = f"ResNet{self.version.value}_Weights"
+            depth = self.version.removeprefix("RN")
+            weights_enum_name = f"ResNet{depth}_Weights"
             weights = getattr(tvm, weights_enum_name).DEFAULT
-            fn_name = f"resnet{self.version.value}"
+            fn_name = f"resnet{depth}"
             encoder = cast(tvm.ResNet, getattr(tvm, fn_name)(weights=weights))
             encoder.fc = nn.Linear(in_features=encoder.fc.in_features, out_features=self.latent_dim)
         else:
-            enc_fn = resnet18_encoder if self.version is ResNetVersion.RN18 else resnet50_encoder
+            enc_fn = resnet18_encoder if self.version == "RN18" else resnet50_encoder
             encoder = enc_fn(self.first_conv, latent_dim=self.latent_dim, maxpool1=self.maxpool1)
 
-        dec_fn = resnet18_decoder if self.version is ResNetVersion.RN18 else resnet50_decoder
+        dec_fn = resnet18_decoder if self.version == "RN18" else resnet50_decoder
         decoder = dec_fn(
             self.latent_dim,
             input_height=input_shape[1],

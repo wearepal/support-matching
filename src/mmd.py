@@ -1,6 +1,5 @@
 from collections.abc import Sequence
-from enum import Enum, auto
-from typing import Any
+from typing import Any, Literal, TypeAlias
 
 import torch
 from torch import Tensor
@@ -8,12 +7,8 @@ from torch import Tensor
 __all__ = ["mmd2", "MMDKernel"]
 
 
-class MMDKernel(Enum):
-    """Kernel to use for MMD."""
-
-    linear = auto()
-    rbf = auto()
-    rq = auto()
+MMDKernel: TypeAlias = Literal["linear", "rbf", "rq"]
+"""Kernel to use for MMD."""
 
 
 def _dot_kernel(x: Tensor, y: Tensor) -> tuple[Tensor, Tensor, Tensor, float]:
@@ -145,11 +140,11 @@ def _mmd2(
 
 
 def mmd2(
-    x: Tensor, y: Tensor, *, kernel: MMDKernel = MMDKernel.rq, biased: bool = False, **kwargs: Any
+    x: Tensor, y: Tensor, *, kernel: MMDKernel = "rq", biased: bool = False, **kwargs: Any
 ) -> Tensor:
-    if kernel == MMDKernel.linear:
+    if kernel == "linear":
         kernel_out = _dot_kernel(x, y)
-    elif kernel == MMDKernel.rbf:
+    elif kernel == "rbf":
         kernel_out = _mix_rbf_kernel(x, y, **kwargs)
     else:
         kernel_out = _mix_rq_kernel(x, y, **kwargs)

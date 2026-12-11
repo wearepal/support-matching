@@ -4,11 +4,13 @@ defaults:
     - /ae_opt: cosine_annealing
     - /alg: only_pred_y_loss
     - /eval: nicopp
-    - override /ae_arch: resnet/rn50_256_pre
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ae_arch: [resnet/rn50_256_pre]
     - override /dm: nicopp
     - override /ds: nicopp
     - override /labeller: gt
-    - override /split: nicopp/change_is_hard
+    - override /split: [nicopp/change_is_hard]
     - _self_
 
 alg:

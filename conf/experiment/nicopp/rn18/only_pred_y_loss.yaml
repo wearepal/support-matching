@@ -8,7 +8,9 @@ defaults:
     - override /dm: nicopp
     - override /ds: nicopp
     - override /labeller: gt
-    - override /split: nicopp/change_is_hard
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /split: [nicopp/change_is_hard]
     - _self_
 
 ae_arch:

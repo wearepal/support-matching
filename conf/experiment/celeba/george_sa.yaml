@@ -4,8 +4,10 @@
 # usage: +experiment=celeba/george_Sa
 
 defaults:
-    - celeba/gdro
-    - override /labeller: celeba/centroidal_noise
+    - /experiment/celeba/gdro
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /labeller: [celeba/centroidal_noise]
     - _self_
 
 labeller:

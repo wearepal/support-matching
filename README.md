@@ -88,7 +88,17 @@ These are the checks that CI runs:
 uv run ruff format --diff .
 uv run ruff check .
 uv run ty check --exit-zero-on-warning src
+uv run pytest
 ```
+
+`pytest` composes every YAML file in `conf/` with Hydra and instantiates the relay it is
+meant for (see `RELAY_PATTERNS` in `tests/test_configs.py`).
+Files that are known to be broken, or that can't be composed on their own, are listed there too.
+
+When a defaults list selects a config option that contains a `/`,
+wrap the option in a list, e.g. `- override /split: [nih/sb10]`,
+and use absolute paths in the defaults lists of such options, e.g. `- /split/random@_here_`.
+Otherwise, Hydra 1.4 reads `split: nih/sb10` as the option `sb10` of the group `split/nih`.
 
 ## Quick end-to-end runs
 

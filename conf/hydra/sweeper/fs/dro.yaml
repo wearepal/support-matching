@@ -1,6 +1,6 @@
 # @package hydra.sweeper
 defaults:
-    - fs/erm
+    - /hydra/sweeper/fs/erm
     - _self_
 
 params:

@@ -2,9 +2,11 @@
 
 defaults:
     - override /ds: celeba
-    - override /split: celeba/random/no_nonblond_females
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /split: [celeba/random/no_nonblond_females]
     - override /labeller: gt
-    - override /ae_arch: resnet/rn50_256_pre
+    - override /ae_arch: [resnet/rn50_256_pre]
     - _self_
 
 ae:

@@ -1,6 +1,6 @@
 # @package hydra.sweeper
 defaults:
-    - fs/gdro
+    - /hydra/sweeper/fs/gdro
     - _self_
 
 study_name: gdro_poly

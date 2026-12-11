@@ -3,7 +3,7 @@
 # usage: +experiment=nih/lff
 
 defaults:
-    - nih/fs_base
+    - /experiment/nih/fs_base
     - override /alg: lff
     - _self_
 

@@ -1,18 +1,17 @@
 from dataclasses import dataclass
-from enum import Enum, auto
-from typing import Generic, TypeVar
+from typing import Generic, Literal, TypeAlias, TypeVar
 from typing_extensions import override
 
 from torch import Tensor
 import torch.nn as nn
 
 from src.arch.aggregation import BatchAggregator, GatedAggregator, KvqAggregator
-from src.arch.common import Activation, NormType
+from src.arch.common import Activation, NormType, make_activation, make_norm
 from src.models.utils import DcModule
 
 from .base import PredictorFactory, PredictorFactoryOut
 
-__all__ = ["BatchAggregatorEnum", "Fcn", "NormType", "SetFcn", "SetPredictor"]
+__all__ = ["BatchAggregatorType", "Fcn", "NormType", "SetFcn", "SetPredictor"]
 
 
 @dataclass
@@ -21,8 +20,8 @@ class Fcn(PredictorFactory):
 
     num_hidden: int = 0
     hidden_dim: int | None = None
-    activation: Activation = Activation.GELU
-    norm: NormType | None = NormType.LN
+    activation: Activation = "GELU"
+    norm: NormType | None = "LN"
     dropout_prob: float = 0.0
     final_bias: bool = True
     input_norm: bool = True
@@ -31,8 +30,8 @@ class Fcn(PredictorFactory):
         block = nn.Sequential()
         block.append(nn.Linear(in_features, out_features))
         if self.norm is not None:
-            block.append(self.norm.init(out_features))
-        block.append(self.activation.init())
+            block.append(make_norm(self.norm, out_features))
+        block.append(make_activation(self.activation))
         if self.dropout_prob > 0:
             block.append(nn.Dropout(p=self.dropout_prob))
         return block
@@ -43,7 +42,7 @@ class Fcn(PredictorFactory):
     ) -> PredictorFactoryOut[nn.Sequential]:
         predictor = nn.Sequential(nn.Flatten())
         if self.input_norm and (self.norm is not None):
-            predictor.append(self.norm.init(input_dim))
+            predictor.append(make_norm(self.norm, input_dim))
         curr_dim = input_dim
         if self.num_hidden > 0:
             hidden_dim = input_dim if self.hidden_dim is None else self.hidden_dim
@@ -79,9 +78,7 @@ class SetPredictor(DcModule, Generic[A]):
         return self.post(self.agg(self.pre(x)))
 
 
-class BatchAggregatorEnum(Enum):
-    KVQ = auto()
-    GATED = auto()
+BatchAggregatorType: TypeAlias = Literal["KVQ", "GATED"]
 
 
 @dataclass(eq=False)
@@ -91,8 +88,8 @@ class SetFcn(PredictorFactory):
     num_hidden_pre: int = 1
     num_hidden_post: int = 1
     agg_input_dim: int | None = None
-    activation: Activation = Activation.GELU
-    norm: NormType = NormType.LN
+    activation: Activation = "GELU"
+    norm: NormType = "LN"
     dropout_prob: float = 0
     final_bias: bool = True
     input_norm: bool = True
@@ -100,7 +97,7 @@ class SetFcn(PredictorFactory):
     head_dim: int | None = 512
     num_blocks: int = 0
     mean_query: bool = True
-    agg_fn: BatchAggregatorEnum = BatchAggregatorEnum.KVQ
+    agg_fn: BatchAggregatorType = "KVQ"
 
     def _pre_agg_fcn(self, input_dim: int) -> PredictorFactoryOut[nn.Sequential]:
         agg_input_dim = self.agg_input_dim
@@ -130,7 +127,7 @@ class SetFcn(PredictorFactory):
         self, input_dim: int, *, batch_size: int
     ) -> PredictorFactoryOut[BatchAggregator]:
         match self.agg_fn:
-            case BatchAggregatorEnum.KVQ:
+            case "KVQ":
                 return (
                     KvqAggregator(
                         batch_size=batch_size,
@@ -142,7 +139,7 @@ class SetFcn(PredictorFactory):
                     ),
                     input_dim,
                 )
-            case BatchAggregatorEnum.GATED:
+            case "GATED":
                 return GatedAggregator(batch_size=batch_size, dim=input_dim), input_dim
 
     @override

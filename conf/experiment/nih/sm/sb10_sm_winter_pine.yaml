@@ -3,13 +3,15 @@
 # usage: +experiment=nih/sm/sb10_sm_winter_pine
 
 defaults:
-    - override /ds: nih/gender_infiltration
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [nih/gender_infiltration]
     - override /labeller: gt
-    - override /split: nih/sb10_gender_infiltration_art
+    - override /split: [nih/sb10_gender_infiltration_art]
     # - override /ae_arch: vqgan/imagnet
-    - override /ae_arch: artifact/nih/gender_infiltration_sb10_0_vqgan
+    - override /ae_arch: [artifact/nih/gender_infiltration_sb10_0_vqgan]
     - override /disc_arch: set
-    - override /scorer: nih/sm
+    - override /scorer: [nih/sm]
     - _self_
 
 seed: 0

@@ -3,9 +3,11 @@
 # usage: +experiment=nih/fs_base
 
 defaults:
-    - override /ds: nih/gender_infiltration
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [nih/gender_infiltration]
     - override /labeller: none
-    - override /split: nih/sb10_gender_infiltration_art
+    - override /split: [nih/sb10_gender_infiltration_art]
     - override /backbone: densenet
     # - override /predictor: fcn
     - _self_

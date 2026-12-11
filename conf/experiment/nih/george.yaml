@@ -3,8 +3,10 @@
 # usage: +experiment=nih/george
 
 defaults:
-    - nih/gdro
-    - override /labeller: nih/kmeans
+    - /experiment/nih/gdro
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /labeller: [nih/kmeans]
     - _self_
 
 labeller:

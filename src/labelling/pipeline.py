@@ -50,7 +50,7 @@ class Labeller(ABC):
 class KmeansOnClipEncodings(DcModule, Labeller):
     """Generate embeddings with CLIP (optionally finetuned) and then do k-means."""
 
-    clip_version: ClipVersion = ClipVersion.RN50
+    clip_version: ClipVersion = "RN50"
     download_root: str | None = None
     ft: FineTuneParams = field(default_factory=lambda: FineTuneParams(steps=1000))
     enc_batch_size: int = 64
@@ -109,7 +109,7 @@ class KmeansOnClipEncodings(DcModule, Labeller):
 class ClipClassifier(Labeller):
     """Predict s and y with a fine-tuned CLIP classifier."""
 
-    clip_version: ClipVersion = ClipVersion.RN50
+    clip_version: ClipVersion = "RN50"
     download_root: str | None = None
     ft: FineTuneParams = field(default_factory=lambda: FineTuneParams(steps=1000))
     batch_size_te: int = 64
@@ -263,8 +263,8 @@ class UniformLabelNoiser(LabelNoiser):
 class CentroidalLabelNoiser(LabelNoiser):
     """Get embeddings from (non-fine-tuned) CLIP and the flip to nearest centroid."""
 
-    metric: ClnMetric = ClnMetric.COSINE
-    clip_version: ClipVersion = ClipVersion.RN50
+    metric: ClnMetric = "COSINE"
+    clip_version: ClipVersion = "RN50"
     download_root: str | None = None
     enc_batch_size: int = 64
 

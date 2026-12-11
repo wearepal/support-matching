@@ -3,7 +3,9 @@
 defaults:
     - /eval: nicopp
     - override /ds: nicopp
-    - override /split: nicopp/change_is_hard
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /split: [nicopp/change_is_hard]
     - override /dm: nicopp
     - override /labeller: gt
     - override /ae_arch: resnet

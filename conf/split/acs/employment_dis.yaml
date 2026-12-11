@@ -1,6 +1,7 @@
+# @package split
 ---
 defaults:
-  - tabular
+  - /split/tabular@_here_
 
 seed: 0
 train_props:

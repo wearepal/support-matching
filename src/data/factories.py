@@ -1,9 +1,8 @@
 """Dataset factories."""
 
 from dataclasses import dataclass, field
-from enum import Enum, auto
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal, TypeAlias
 from typing_extensions import override
 
 from conduit.data.datasets.vision import NICOPP, NicoPPTarget
@@ -21,10 +20,7 @@ from src.data.common import DatasetFactory
 __all__ = ["NICOPPCfg"]
 
 
-class Setting(Enum):
-    employment = auto()
-    income = auto()
-    employment_disability = auto()
+Setting: TypeAlias = Literal["employment", "income", "employment_disability"]
 
 
 @dataclass
@@ -49,11 +45,11 @@ class ACSCfg(DatasetFactory):
     @override
     def __call__(self) -> ACSDataset:
         match self.setting:
-            case Setting.employment:
+            case "employment":
                 setting = ACSSetting.employment
-            case Setting.income:
+            case "income":
                 setting = ACSSetting.income
-            case Setting.employment_disability:
+            case "employment_disability":
                 setting = ACSSetting.employment_disability
         return ACSDataset(
             setting=setting,

@@ -1,7 +1,6 @@
 from collections.abc import Sequence
 from dataclasses import dataclass, field
-from enum import Enum, auto
-from typing import Any, Final, Generic, Literal, TypeVar, overload
+from typing import Any, Final, Generic, Literal, TypeAlias, TypeVar, overload
 
 from conduit.data import TernarySample
 from conduit.data.datasets import CdtDataLoader, CdtDataset
@@ -34,11 +33,8 @@ DY = TypeVar("DY", bound=Dataset[Tensor] | None)
 DS = TypeVar("DS", bound=Dataset[Tensor] | None)
 
 
-class EvalTrainData(Enum):
-    """Dataset to use for training during evaluation."""
-
-    train = auto()
-    deployment = auto()
+EvalTrainData: TypeAlias = Literal["train", "deployment"]
+"""Dataset to use for training during evaluation."""
 
 
 @dataclass(frozen=True)
@@ -319,7 +315,7 @@ class Evaluator:
         )
 
         if self.eval_s_from_zs is not None:
-            if self.eval_s_from_zs is EvalTrainData.train:
+            if self.eval_s_from_zs == "train":
                 train_data = train_eval.zs  # the part that is invariant to y corresponds to zs
             else:
                 encoded_dep = encode_dataset(

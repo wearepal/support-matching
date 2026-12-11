@@ -1,3 +1,4 @@
+# @package dm
 ---
 batch_size_tr: 16
 batch_size_te: 256

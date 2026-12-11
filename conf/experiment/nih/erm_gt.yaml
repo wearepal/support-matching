@@ -3,7 +3,7 @@
 # usage: +experiment=nih/erm_gt
 
 defaults:
-    - nih/erm
+    - /experiment/nih/erm
     - override /labeller: gt
     - _self_
 

@@ -1,7 +1,6 @@
 from dataclasses import dataclass
-from enum import Enum
 from functools import cached_property
-from typing import Any, ClassVar, Generic, Protocol, cast
+from typing import Any, ClassVar, Final, Generic, Literal, Protocol, TypeAlias, cast
 from typing_extensions import TypeVar, override
 
 from conduit.types import LRScheduler
@@ -18,16 +17,19 @@ from .utils import DcModule, exclude_from_weight_decay
 __all__ = ["Model", "Optimizer", "OptimizerCfg"]
 
 
-class Optimizer(Enum):
-    ADAM = torch.optim.AdamW
-    RADAM = torch.optim.RAdam
+Optimizer: TypeAlias = Literal["ADAM", "RADAM"]
+
+_OPTIMIZERS: Final[dict[Optimizer, type[torch.optim.Optimizer]]] = {
+    "ADAM": torch.optim.AdamW,
+    "RADAM": torch.optim.RAdam,
+}
 
 
 @dataclass
 class OptimizerCfg:
     """Configuration for an optimizer."""
 
-    optimizer_cls: Optimizer = Optimizer.ADAM
+    optimizer_cls: Optimizer = "ADAM"
     lr: float = 5.0e-4
     weight_decay: float = 0
     optimizer_kwargs: dict | None = None
@@ -60,7 +62,8 @@ class Model(DcModule, Generic[M]):
         )
         kwargs = OmegaConf.to_container(optimizer_config, resolve=True)
         assert isinstance(kwargs, dict)
-        return self.opt.optimizer_cls.value(**cast(dict[str, Any], kwargs), params=params)
+        optimizer_cls = _OPTIMIZERS[self.opt.optimizer_cls]
+        return optimizer_cls(**cast(dict[str, Any], kwargs), params=params)
 
     @cached_property
     def scheduler(self) -> LRScheduler | None:

@@ -1,6 +1,7 @@
+# @package ds
 ---
 defaults:
-  - celeba
+  - /ds/celeba@_here_
   - _self_
 download: false
 superclass: SMILING

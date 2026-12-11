@@ -3,7 +3,7 @@
 # usage: +experiment=nih/jtt
 
 defaults:
-    - nih/fs_base
+    - /experiment/nih/fs_base
     - override /alg: erm
     - _self_
 

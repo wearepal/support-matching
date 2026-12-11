@@ -3,8 +3,10 @@
 defaults:
     # - /alg: supmatch_no_disc
     - override /dm: acs
-    - override /ds: acs/employment_dis_fl
-    - override /split: acs/employment_dis
+    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
+    # `group: dir/option` as an override of the group `group/dir`
+    - override /ds: [acs/employment_dis_fl]
+    - override /split: [acs/employment_dis]
     - override /labeller: gt
     - override /ae_arch: fcn
 

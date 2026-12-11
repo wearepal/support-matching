@@ -7,7 +7,7 @@ import torch.nn as nn
 
 from src.algs.base import Algorithm
 from src.data import DataModule, EvalTuple
-from src.evaluation.metrics import EmEvalPair, SummaryMetric, compute_metrics
+from src.evaluation.metrics import SUMMARY_METRIC_KEYS, EmEvalPair, SummaryMetric, compute_metrics
 from src.models import OptimizerCfg
 
 __all__ = ["FsAlg"]
@@ -18,7 +18,7 @@ class FsAlg(Algorithm):
     steps: int = 10_000
     opt: OptimizerCfg = field(default_factory=OptimizerCfg)
     val_interval: float = 0.1
-    monitor: SummaryMetric = SummaryMetric.ROB_ACC
+    monitor: SummaryMetric = "ROB_ACC"
 
     @property
     def alg_name(self) -> str:
@@ -35,4 +35,4 @@ class FsAlg(Algorithm):
         logger.info("Evaluating on the test set")
         pair = EmEvalPair.from_tensors(y_pred=et.y_pred, y_true=et.y_true, s=et.s, pred_s=False)
         metrics = compute_metrics(pair=pair, prefix="test", use_wandb=True, verbose=True)
-        return metrics.get(f"test/{self.monitor.value}", None)
+        return metrics.get(f"test/{SUMMARY_METRIC_KEYS[self.monitor]}", None)

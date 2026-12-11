@@ -1,6 +1,7 @@
+# @package split
 ---
 defaults:
-  - random
+  - /split/random@_here_
   - /split/celeba/random/base@_here_
   - _self_
 

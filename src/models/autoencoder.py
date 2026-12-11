@@ -1,8 +1,7 @@
 from collections.abc import Callable
 from dataclasses import dataclass, replace
-from enum import Enum, auto
 from functools import cached_property
-from typing import Literal, NamedTuple, Self
+from typing import Final, Literal, NamedTuple, Self, TypeAlias
 from typing_extensions import override
 
 import torch
@@ -84,22 +83,19 @@ class Reconstructions:
     just_s: Tensor
 
 
-class ReconstructionLoss(Enum):
-    """Reconstruction loss."""
+ReconstructionLoss: TypeAlias = Literal["l1", "l2", "bce", "huber", "mixed"]
+"""Reconstruction loss."""
 
-    l1 = nn.L1Loss
-    l2 = nn.MSELoss
-    bce = nn.BCELoss
-    huber = nn.SmoothL1Loss
-    mixed = MixedLoss
+_RECON_LOSSES: Final[dict[ReconstructionLoss, Callable[..., nn.Module]]] = {
+    "l1": nn.L1Loss,
+    "l2": nn.MSELoss,
+    "bce": nn.BCELoss,
+    "huber": nn.SmoothL1Loss,
+    "mixed": MixedLoss,
+}
 
-
-class ZsTransform(Enum):
-    """How to transform the z_s partition."""
-
-    none = auto()
-    round_ste = auto()
-    soft_classification = auto()
+ZsTransform: TypeAlias = Literal["none", "round_ste", "soft_classification"]
+"""How to transform the z_s partition."""
 
 
 @dataclass
@@ -107,8 +103,8 @@ class SplitAeCfg:
     """These are the parameters to `SplitLatentAe` which are configurable by hydra."""
 
     zs_dim: int | float = 1
-    zs_transform: ZsTransform = ZsTransform.none
-    recon_loss: ReconstructionLoss = ReconstructionLoss.l2
+    zs_transform: ZsTransform = "none"
+    recon_loss: ReconstructionLoss = "l2"
 
 
 @dataclass(repr=False, eq=False)
@@ -118,14 +114,13 @@ class SplitLatentAe(Model[AePair]):
 
     @cached_property
     def recon_loss_fn(self) -> Callable[[Tensor, Tensor], Tensor]:
-        if self.cfg.recon_loss is ReconstructionLoss.mixed:
+        loss_cls = _RECON_LOSSES[self.cfg.recon_loss]
+        if self.cfg.recon_loss == "mixed":
             if self.feature_group_slices is None:
                 raise ValueError("'MixedLoss' requires 'feature_group_slices' to be specified.")
-            return self.cfg.recon_loss.value(
-                reduction="sum", feature_group_slices=self.feature_group_slices
-            )
+            return loss_cls(reduction="sum", feature_group_slices=self.feature_group_slices)
         else:
-            return self.cfg.recon_loss.value(reduction="sum")
+            return loss_cls(reduction="sum")
 
     @cached_property
     def zs_dim(self) -> int:
@@ -144,9 +139,9 @@ class SplitLatentAe(Model[AePair]):
         enc = self._split_encoding(self.model.encode(inputs))
         zs = enc.zs
         if transform_zs:
-            if self.cfg.zs_transform is ZsTransform.round_ste:
+            if self.cfg.zs_transform == "round_ste":
                 zs = round_ste(torch.sigmoid(zs))
-            elif self.cfg.zs_transform is ZsTransform.soft_classification:
+            elif self.cfg.zs_transform == "soft_classification":
                 zs = soft_prediction(zs)
         return SplitEncoding(zs=zs, zy=enc.zy)
 

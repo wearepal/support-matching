@@ -1,6 +1,7 @@
+# @package ds
 ---
 defaults:
-  - acs
+  - /ds/acs@_here_
 
 setting: employment_disability
 survey_year: YEAR_2018
