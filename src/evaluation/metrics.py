@@ -2,7 +2,7 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
-from typing import Final, Literal, Self, TypeAlias, TypeAliasType
+from typing import Final, Literal, Self, TypeAlias
 
 from conduit import metrics as cdtm
 from conduit.models.utils import prefix_keys
@@ -52,7 +52,7 @@ class EmEvalPair:
         return cls(pred=pred, actual=actual)
 
 
-MetricDict = TypeAliasType("MetricDict", dict[str, float])
+type MetricDict = dict[str, float]
 
 
 SummaryMetric: TypeAlias = Literal[

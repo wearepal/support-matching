@@ -2,7 +2,7 @@ from abc import abstractmethod
 from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
-from typing import ClassVar, Generic, Literal, Self, TypeAliasType, TypeVar
+from typing import ClassVar, Generic, Literal, Self, TypeVar
 
 from conduit.data.structures import SampleBase, TernarySample
 from conduit.metrics import accuracy
@@ -31,8 +31,8 @@ __all__ = ["AdvSemiSupervisedAlg", "Components"]
 
 D = TypeVar("D")
 
-IterTr = TypeAliasType("IterTr", Iterator[TernarySample[Tensor]])
-IterDep = TypeAliasType("IterDep", Iterator[SampleBase[Tensor]])
+type IterTr = Iterator[TernarySample[Tensor]]
+type IterDep = Iterator[SampleBase[Tensor]]
 
 
 @dataclass(repr=False, eq=False)

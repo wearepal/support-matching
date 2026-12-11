@@ -4,7 +4,7 @@ from enum import Enum, auto
 import math
 import operator
 from pathlib import Path
-from typing import ClassVar, Final, NamedTuple, TypeAliasType, TypedDict, TypeVar
+from typing import ClassVar, Final, NamedTuple, TypedDict, TypeVar
 
 from matplotlib import pyplot as plt
 from matplotlib.axes import Axes
@@ -81,7 +81,7 @@ class Aggregation(Enum):
         self.aggregate = aggregate
 
 
-Triplet = TypeAliasType("Triplet", tuple[Metrics, Aggregation | None, str])
+type Triplet = tuple[Metrics, Aggregation | None, str]
 
 
 class SpecialMetrics:

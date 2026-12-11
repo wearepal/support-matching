@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from dataclasses import dataclass
 from pathlib import Path
 import platform
-from typing import Final, Generic, TypeAliasType, TypeVar
+from typing import Final, Generic, TypeVar
 
 from conduit.data import TernarySample, UnloadedData
 from conduit.data.datasets import CdtDataset
@@ -42,10 +42,7 @@ def process_data_dir(root: Path | str | None) -> Path:
     return Path(to_absolute_path(str(root))).resolve()
 
 
-X = TypeVar("X", bound=UnloadedData)
-Dataset = TypeAliasType(
-    "Dataset", CdtDataset[TernarySample[Tensor], X, Tensor, Tensor], type_params=(X,)
-)
+type Dataset[X: UnloadedData] = CdtDataset[TernarySample[Tensor], X, Tensor, Tensor]
 D = TypeVar("D", bound=Dataset)
 
 
