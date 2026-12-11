@@ -1,7 +1,7 @@
 from abc import ABC, abstractmethod
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing_extensions import override
+from typing import override
 
 import conduit.metrics as cdtm
 from conduit.models.utils import prefix_keys

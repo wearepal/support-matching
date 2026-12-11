@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
-from typing_extensions import override
+from typing import Any, override
 
 from torch import Tensor
 import torch.nn as nn

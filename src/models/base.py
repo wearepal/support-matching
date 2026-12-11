@@ -1,7 +1,17 @@
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Any, ClassVar, Final, Generic, Literal, Protocol, TypeAlias, cast
-from typing_extensions import TypeVar, override
+from typing import (
+    Any,
+    ClassVar,
+    Final,
+    Generic,
+    Literal,
+    Protocol,
+    TypeAlias,
+    TypeVar,
+    cast,
+    override,
+)
 
 from conduit.types import LRScheduler
 from hydra.utils import instantiate

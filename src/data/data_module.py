@@ -422,7 +422,7 @@ class DataModule:
         config: DataModuleConf,
         ds: Dataset,
         splitter: DataSplitter,
-        labeller: "Labeller",
+        labeller: Labeller,
         device: torch.device,
     ) -> Self:
         splits = splitter(ds)
@@ -457,7 +457,7 @@ class DataModule:
                 def _get_stats(_tform: ImageTform) -> MeanStd | None:
                     stats = None
                     if isinstance(_tform, (T.Normalize, A.Normalize)):
-                        stats = MeanStd(mean=_tform.mean, std=_tform.std)
+                        stats = MeanStd(mean=_tform.mean, std=_tform.std)  # type: ignore
 
                     elif isinstance(_tform, (T.Compose, A.Compose)):
                         inner_tforms = _tform.transforms
@@ -496,7 +496,7 @@ class DataModule:
             for y in ys.unique():
                 for s in ss.unique():
                     num = int(torch.sum((ys == y) * (ss == s)))
-                    df.loc[i] = (  # type: ignore
+                    df.loc[i] = (
                         y_names[int(y)],
                         s_names[int(s)],
                         num,

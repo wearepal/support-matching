@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import Self
-from typing_extensions import override
+from typing import Self, override
 
 from conduit.data.structures import TernarySample
 from ranzen.torch import cross_entropy_loss

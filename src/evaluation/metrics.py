@@ -3,7 +3,6 @@ from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
 from typing import Final, Literal, Self, TypeAlias
-from typing_extensions import TypeAliasType
 
 from conduit import metrics as cdtm
 from conduit.models.utils import prefix_keys
@@ -49,11 +48,11 @@ class EmEvalPair:
         pred = em.Prediction(hard=pd.Series(to_numpy(y_pred.flatten())))
         sens_pd = pd.Series(to_numpy(tensor=s.flatten()).astype(np.float32), name="subgroup")
         labels_pd = pd.Series(to_numpy(y_true.flatten()), name="labels")
-        actual = em.LabelTuple.from_df(s=sens_pd, y=sens_pd if pred_s else labels_pd)
+        actual = em.LabelTuple.from_df(s=sens_pd, y=sens_pd if pred_s else labels_pd)  # type: ignore
         return cls(pred=pred, actual=actual)
 
 
-MetricDict = TypeAliasType("MetricDict", dict[str, float])
+type MetricDict = dict[str, float]
 
 
 SummaryMetric: TypeAlias = Literal[

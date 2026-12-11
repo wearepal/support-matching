@@ -1,8 +1,7 @@
 from dataclasses import dataclass, field
 from pathlib import Path
 from tempfile import TemporaryDirectory
-from typing import Any, Final
-from typing_extensions import override
+from typing import Any, Final, override
 
 from hydra.utils import instantiate
 from loguru import logger
@@ -39,8 +38,7 @@ def save_ae_artifact(
         run.log_artifact(model_artifact)
         model_artifact.wait()
         logger.info(
-            "Model artifact saved to "
-            f"'{run.entity}/{run.project}/{name}:{model_artifact.version}'"
+            f"Model artifact saved to '{run.entity}/{run.project}/{name}:{model_artifact.version}'"
         )
 
 

@@ -1,5 +1,5 @@
 from dataclasses import dataclass, field
-from typing_extensions import override
+from typing import override
 
 from conduit.types import Loss
 from omegaconf.listconfig import ListConfig

@@ -1,8 +1,7 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
 from functools import cached_property
-from typing import Any, Self, TypeVar
-from typing_extensions import override
+from typing import Any, Self, TypeVar, override
 
 from conduit.data.datasets.base import CdtDataset
 from conduit.data.structures import LoadedData, SampleBase, SizedDataset, TernarySample, X

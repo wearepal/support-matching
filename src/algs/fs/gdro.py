@@ -1,6 +1,5 @@
 from dataclasses import dataclass
-from typing import Any
-from typing_extensions import override
+from typing import Any, override
 
 from conduit.data.structures import TernarySample
 from conduit.types import Loss
@@ -153,8 +152,10 @@ class LossComputer(nn.Module):
         sorted_loss = group_loss[sorted_idx]
         sorted_frac = self.group_frac[sorted_idx]
 
-        mask = torch.cumsum(sorted_frac, dim=0) <= self.alpha
-        weights = mask.float() * sorted_frac / self.alpha
+        alpha = self.alpha
+        assert alpha is not None
+        mask = torch.cumsum(sorted_frac, dim=0) <= alpha
+        weights = mask.float() * sorted_frac / alpha
         last_idx = mask.sum()
         weights[last_idx] = 1 - weights.sum()
         weights = sorted_frac * self.min_var_weight + weights * (1 - self.min_var_weight)

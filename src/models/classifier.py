@@ -1,7 +1,6 @@
 from collections.abc import Iterator
 from dataclasses import dataclass
-from typing import Literal, TypeVar, overload
-from typing_extensions import override
+from typing import Literal, TypeVar, overload, override
 
 from conduit.data.datasets.utils import CdtDataLoader
 from conduit.data.structures import BinarySample, SampleBase, TernarySample

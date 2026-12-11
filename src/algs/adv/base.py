@@ -3,7 +3,6 @@ from collections import defaultdict
 from collections.abc import Iterator
 from dataclasses import dataclass, field
 from typing import ClassVar, Generic, Literal, Self, TypeVar
-from typing_extensions import TypeAliasType
 
 from conduit.data.structures import SampleBase, TernarySample
 from conduit.metrics import accuracy
@@ -32,8 +31,8 @@ __all__ = ["AdvSemiSupervisedAlg", "Components"]
 
 D = TypeVar("D")
 
-IterTr = TypeAliasType("IterTr", Iterator[TernarySample[Tensor]])
-IterDep = TypeAliasType("IterDep", Iterator[SampleBase[Tensor]])
+type IterTr = Iterator[TernarySample[Tensor]]
+type IterDep = Iterator[SampleBase[Tensor]]
 
 
 @dataclass(repr=False, eq=False)
@@ -218,7 +217,7 @@ class AdvSemiSupervisedAlg(Algorithm):
 
     def backward(self, loss: Tensor) -> None:
         if self.grad_scaler is not None:  # Apply scaling for mixed-precision training
-            loss = self.grad_scaler.scale(loss)  # type: ignore
+            loss = self.grad_scaler.scale(loss)
         loss.backward()
 
     def _predictor_loss(

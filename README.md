@@ -2,7 +2,7 @@
 
 Code for the paper [Addressing Attribute Bias with Adversarial Support-Matching](https://openreview.net/forum?id=JYbnJ92TJf).
 
-Requires Python 3.11+.
+Requires Python 3.14+.
 
 # Installation
 
@@ -13,11 +13,12 @@ If so, it's recommended that you do this first.
 
 You can install this package, with dependencies, with `pip install .`.
 
-Alternatively, use [uv](https://docs.astral.sh/uv/) to install the locked dependencies
-(add `--group torch` to also install PyTorch and related packages):
+Alternatively, use [uv](https://docs.astral.sh/uv/) to install the locked dependencies.
+PyTorch and related packages are in two mutually exclusive dependency groups:
+`cu128` installs the CUDA 12.8 build of PyTorch (Linux only) and `cpu` installs the CPU-only build.
 
 ```sh
-uv sync --group torch
+uv sync --group cu128  # or: uv sync --group cpu
 ```
 
 ## Running Experiments
@@ -73,11 +74,11 @@ python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_uns
 
 # Development
 
-Set up the environment with all dependencies (Python 3.11 is required,
-because one of the locked dependencies cannot be built on Python 3.12):
+Set up the environment with all dependencies
+(use `--group cu128` instead of `--group cpu` for the CUDA build of PyTorch):
 
 ```sh
-uv sync -p 3.11 --group torch
+uv sync -p 3.14 --group cpu
 ```
 
 ## Linting and type checking

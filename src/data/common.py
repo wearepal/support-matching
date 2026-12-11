@@ -4,9 +4,8 @@ from dataclasses import dataclass
 from pathlib import Path
 import platform
 from typing import Final, Generic, TypeVar
-from typing_extensions import TypeAliasType
 
-from conduit.data import LoadedData, TernarySample, UnloadedData
+from conduit.data import TernarySample, UnloadedData
 from conduit.data.datasets import CdtDataset
 from hydra.utils import to_absolute_path
 from torch import Tensor
@@ -43,10 +42,7 @@ def process_data_dir(root: Path | str | None) -> Path:
     return Path(to_absolute_path(str(root))).resolve()
 
 
-X = TypeVar("X", bound=UnloadedData)
-Dataset = TypeAliasType(
-    "Dataset", CdtDataset[TernarySample[LoadedData], X, Tensor, Tensor], type_params=(X,)
-)
+type Dataset[X: UnloadedData] = CdtDataset[TernarySample[Tensor], X, Tensor, Tensor]
 D = TypeVar("D", bound=Dataset)
 
 

@@ -1,7 +1,6 @@
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Any
-from typing_extensions import override
+from typing import Any, override
 
 from conduit.data import TernarySample
 from conduit.data.datasets.vision import (
