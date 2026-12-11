@@ -70,3 +70,69 @@ python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_uns
 ```
 python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_unsmiling_females
 ```
+
+# Development
+
+Set up the environment with all dependencies (Python 3.11 is required,
+because one of the locked dependencies cannot be built on Python 3.12):
+
+```sh
+uv sync -p 3.11 --group torch
+```
+
+## Linting and type checking
+
+These are the checks that CI runs:
+
+```sh
+uv run ruff format --diff .
+uv run ruff check .
+uvx pyright --pythonpath .venv/bin/python src
+```
+
+## Quick end-to-end runs
+
+To check that the training pipelines still work after a change,
+run each entry point for a few steps on Colored MNIST
+(which is downloaded automatically; set `ds.root=...` to choose where it is stored).
+These runs only check that nothing crashes; the results will not be meaningful with so few steps.
+
+The following overrides are common to all runs:
+
+- `wandb.mode=disabled` turns off logging to W&B
+- `alg.steps=...` (and `eval.steps=...`) shortens training
+- `hydra.run.dir=...` (optional) keeps the Hydra output out of `outputs/`
+- prefix the command with `CUDA_VISIBLE_DEVICES=<n>` to choose a GPU
+
+Support matching:
+
+```sh
+uv run python -m src.run.supmatch +experiment=cmnist/2d2c labeller=gt \
+    wandb.mode=disabled alg.steps=200 eval.steps=100
+```
+
+MiMin:
+
+```sh
+uv run python -m src.run.mimin ds=cmnist/2d2c split=cmnist/2d2c_sb1 ae_arch=simple labeller=gt \
+    wandb.mode=disabled alg.steps=200 eval.steps=100
+```
+
+The baselines (`alg` is one of `erm`, `lff`, `sd`, `dro`, `gdro`, `jtt`):
+
+```sh
+for alg in erm lff sd dro gdro jtt; do
+    uv run python -m src.run.fs ds=cmnist/2d2c split=cmnist/2d2c_sb1 labeller=gt backbone=simple \
+        alg=$alg wandb.mode=disabled alg.steps=100 || echo "$alg failed"
+done
+```
+
+The tabular backbone on ACS (downloads the 2018 survey data for Florida, about 140 MB, into `data/`):
+
+```sh
+uv run python -m src.run.fs ds=acs/employment_dis_fl split=acs/employment_dis dm=acs labeller=gt \
+    backbone=linear alg=erm wandb.mode=disabled alg.steps=300
+```
+
+Note that the CMNIST runs need a dataset-specific split like `cmnist/2d2c_sb1`:
+the default `random` split doesn't pad the images to the 32×32 that the `simple` architectures expect.
