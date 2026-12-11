@@ -22,8 +22,8 @@ def count_cooccurrances(
     max_cluster = 0
     for group in np.unique(test_group_ids):
         for cluster in np.unique(clusters):
-            counts[(group, cluster)] = np.count_nonzero(
-                (test_group_ids == group) & (clusters == cluster)
+            counts[(group, cluster)] = int(
+                np.count_nonzero((test_group_ids == group) & (clusters == cluster))
             )
             if cluster > max_cluster:
                 max_cluster = cluster
