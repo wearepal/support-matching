@@ -12,8 +12,10 @@ from fnmatch import fnmatch
 from pathlib import Path
 from typing import Any, Final
 
+from hydra import compose
 from hydra.core.config_store import ConfigStore
-from hydra_qol import ValidationContext, setup_validation, validate_config
+from hydra_qol import ValidationContext, construct_override, setup_validation, validate_config
+from omegaconf import OmegaConf
 import pytest
 
 from src.relay import FsRelay, LabelRelay, MiMinRelay, SplitRelay, SupMatchRelay
@@ -52,7 +54,7 @@ DEFAULT_RELAY: Final = "supmatch"
 NOT_STANDALONE: Final[dict[str, str]] = {
     "enc/*": "`enc` is not a config group of any relay",
     "alg/pred/*": "option of the nested group `alg/pred`, which isn't checked on its own",
-    "split/celeba/artifact/base.yaml": "fragment that is included by other split configs",
+    "split/celeba/artifact/base.yaml": "template for the CelebA splits; needs an `artifact_name`",
     "split/celeba/random/base.yaml": "fragment that is included by other split configs",
     "split/nicopp/base.yaml": "fragment that is included by other split configs",
     "hydra/sweeper/fs/dro.yaml": "sweeps over keys of `alg=dro`",
@@ -65,16 +67,21 @@ NOT_STANDALONE: Final[dict[str, str]] = {
 }
 """Files that can't be composed on their own; they are skipped."""
 
-KNOWN_BROKEN: Final[dict[str, str]] = {
-    "experiment/celeba/erm.yaml": "selects the fragment `split=celeba/artifact/base`",
-    "experiment/celeba/fs_base.yaml": "selects the fragment `split=celeba/artifact/base`",
-    "experiment/celeba/gdro.yaml": "selects the fragment `split=celeba/artifact/base`",
-    "experiment/celeba/gdro_poly.yaml": "selects the fragment `split=celeba/artifact/base`",
-    "experiment/celeba/george.yaml": "selects the fragment `split=celeba/artifact/base` (via `celeba/gdro`)",
-    "experiment/celeba/george_sa.yaml": "selects the fragment `split=celeba/artifact/base` (via `celeba/gdro`)",
-    "experiment/celeba/sm/northern_resonance.yaml": "selects the fragment `split=celeba/artifact/base`",
-    "experiment/celeba/sm/pt.yaml": "selects the fragment `split=celeba/artifact/base`",
+_CELEBA_SPLIT: Final = ["split=celeba/artifact/no_smiling_females"]
+EXTRA_OVERRIDES: Final[dict[str, list[str]]] = {
+    # These experiments are run with one of the CelebA splits on the command line.
+    "experiment/celeba/erm.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/fs_base.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/gdro.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/gdro_poly.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/george.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/george_sa.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/sm/northern_resonance.yaml": _CELEBA_SPLIT,
+    "experiment/celeba/sm/pt.yaml": _CELEBA_SPLIT,
 }
+"""Files that need more command-line overrides than the one that selects them."""
+
+KNOWN_BROKEN: Final[dict[str, str]] = {}
 """Files that are known not to compose; the test fails once they work again."""
 
 CONFIG_FILES: Final = sorted(p.relative_to(CONFIG_DIR) for p in CONFIG_DIR.rglob("*.y*ml"))
@@ -133,16 +140,25 @@ def context(request: pytest.FixtureRequest) -> Iterator[ValidationContext]:
     ("context", "path"), [_case(p) for p in CONFIG_FILES], indirect=["context"]
 )
 def test_config_is_valid(context: ValidationContext, path: Path) -> None:
-    result = validate_config(path, context)
-    if result.error is not None:
-        raise result.error
+    extra_overrides = EXTRA_OVERRIDES.get(path.as_posix())
+    if extra_overrides is None:
+        result = validate_config(path, context)
+        if result.error is not None:
+            raise result.error
+    else:
+        # `validate_config` only applies the override that selects the file.
+        override = construct_override(path.with_suffix("").parts, context.groups_in_defaults)
+        cfg = compose(context.config_with_defaults, overrides=[override, *extra_overrides])
+        assert isinstance(OmegaConf.to_object(cfg), context.main_cls)
 
 
-@pytest.mark.parametrize("pattern", [p for p, _ in RELAY_PATTERNS] + list(NOT_STANDALONE))
+@pytest.mark.parametrize(
+    "pattern",
+    [p for p, _ in RELAY_PATTERNS]
+    + list(NOT_STANDALONE)
+    + list(EXTRA_OVERRIDES)
+    + list(KNOWN_BROKEN),
+)
 def test_pattern_matches_a_file(pattern: str) -> None:
+    """Make sure that the lists above don't refer to files that were moved or deleted."""
     assert any(fnmatch(p.as_posix(), pattern) for p in CONFIG_FILES)
-
-
-@pytest.mark.parametrize("path", list(KNOWN_BROKEN))
-def test_known_broken_file_exists(path: str) -> None:
-    assert (CONFIG_DIR / path).is_file()

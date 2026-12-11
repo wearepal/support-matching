@@ -93,7 +93,8 @@ uv run pytest
 
 `pytest` composes every YAML file in `conf/` with Hydra and instantiates the relay it is
 meant for (see `RELAY_PATTERNS` in `tests/test_configs.py`).
-Files that are known to be broken, or that can't be composed on their own, are listed there too.
+Files that need extra overrides (such as the CelebA experiments, which need a `split`),
+that can't be composed on their own, or that are known to be broken are listed there too.
 
 When a defaults list selects a config option that contains a `/`,
 wrap the option in a list, e.g. `- override /split: [nih/sb10]`,
