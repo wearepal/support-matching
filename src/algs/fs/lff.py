@@ -49,7 +49,7 @@ class LabelEma(nn.Module, Indexable):
 
     @override
     @torch.no_grad()  # pyright: ignore
-    def __getitem__(self, index: IndexType) -> Tensor:
+    def __getitem__(self, index: IndexType | Tensor) -> Tensor:
         return self.parameter[index].clone()
 
 
@@ -67,7 +67,8 @@ class IndexedSample(SampleBase[X]):
         yield from (self.x, self.y, self.s, self.idx)
 
     @override
-    def __add__(self, other: Self) -> Self:
+    # `SampleBase.__add__` in conduit takes `other: Self`, which pyright considers an unsafe override
+    def __add__(self, other: Self) -> Self:  # pyright: ignore[reportIncompatibleMethodOverride]
         copy = self._get_copy(other, is_batched=len(self.y) > 1)
         copy.s = torch.cat([copy.s, other.s], dim=0)
         copy.y = torch.cat([copy.y, other.y], dim=0)

@@ -72,7 +72,7 @@ def encode_dataset(
     *,
     encoder: SplitLatentAe,
     device: str | torch.device,
-    segment: Literal["zs"] = ...,
+    segment: Literal["zs"],
     use_amp: bool = False,
 ) -> InvariantDatasets[Dataset[Tensor], None]: ...
 
