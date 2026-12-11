@@ -8,6 +8,7 @@ import torch.nn as nn
 from src.data import DataModule
 from src.data.utils import EvalTuple
 from src.models import Classifier
+from src.models.utils import none_default
 
 from .base import FsAlg
 
@@ -16,7 +17,7 @@ __all__ = ["Erm"]
 
 @dataclass(repr=False, eq=False)
 class Erm(FsAlg):
-    criterion: Any = None  # Optional[Loss]
+    criterion: Any = none_default()  # Optional[Loss]
 
     @override
     def routine(self, dm: DataModule, *, model: nn.Module) -> EvalTuple[Tensor, None]:

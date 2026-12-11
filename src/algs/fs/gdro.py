@@ -13,6 +13,7 @@ import torch.nn as nn
 
 from src.data import DataModule, EvalTuple
 from src.models import Classifier
+from src.models.utils import none_default
 
 from .base import FsAlg
 
@@ -258,7 +259,7 @@ class Gdro(FsAlg):
     step_size: float = 0.01
     btl: bool = False
     adjustments: tuple[float] | None = None
-    criterion: Any = None  # Optional[Loss]
+    criterion: Any = none_default()  # Optional[Loss]
 
     @override
     def routine(self, dm: DataModule, *, model: nn.Module) -> EvalTuple[Tensor, None]:

@@ -1,11 +1,11 @@
 from collections.abc import Iterable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from typing import Any, Self, final
 
 from torch import nn
 from torch.nn.parameter import Parameter
 
-__all__ = ["DcModule", "exclude_from_weight_decay"]
+__all__ = ["DcModule", "exclude_from_weight_decay", "none_default"]
 
 
 def exclude_from_weight_decay(
@@ -28,6 +28,17 @@ def exclude_from_weight_decay(
         {"params": params, "weight_decay": weight_decay},
         {"params": excluded_params, "weight_decay": 0.0},
     ]
+
+
+def none_default() -> Any:
+    """Default of ``None`` for a ``DcModule`` field that may hold an ``nn.Module``.
+
+    With a plain ``= None`` default, the dataclass sets ``None`` as a class attribute.
+    ``nn.Module.__setattr__`` stores submodules in ``_modules`` instead of the instance
+    ``__dict__``, so attribute lookup would then find the class attribute and return ``None``.
+    With ``default_factory``, no class attribute is created.
+    """
+    return field(default_factory=lambda: None)
 
 
 @dataclass(repr=False, eq=False)

@@ -26,6 +26,7 @@ from src.evaluation.metrics import EmEvalPair, compute_metrics
 from src.utils import cat, soft_prediction, to_item
 
 from .base import Model
+from .utils import none_default
 
 __all__ = ["Classifier", "SetClassifier"]
 
@@ -40,7 +41,7 @@ def cat_cpu_flatten(*ls: list[Tensor], dim: int = 0) -> Iterator[Tensor]:
 class Classifier(Model):
     """Wrapper for classifier models equipped witht training/inference routines."""
 
-    criterion: Loss | None = None
+    criterion: Loss | None = none_default()
 
     @overload
     def predict(
@@ -169,7 +170,7 @@ S = TypeVar("S", bound=SampleBase[Tensor])
 class SetClassifier(Model[SetPredictor]):
     """Wrapper for set classifier models equipped witht training/inference routines."""
 
-    criterion: Loss | None = None
+    criterion: Loss | None = none_default()
 
     @torch.no_grad()  # pyright: ignore
     def _fetch_train_data(
