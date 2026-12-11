@@ -1,0 +1,8 @@
+---
+artifact_name: split_nicopp_change_is_hard_kyiv_${seed}
+train_transforms:
+    resize: 224
+    center_crop: 224
+test_transforms:
+    resize: 224
+    center_crop: 224

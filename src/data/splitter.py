@@ -1,27 +1,26 @@
 from abc import ABC, abstractmethod
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 import platform
 from tempfile import TemporaryDirectory
-from typing import Any, Final, Literal, TypeAlias, TypedDict, override
+from typing import Final, Literal, TypeAlias, TypedDict, override
 
-from conduit.data.constants import IMAGENET_STATS
 from conduit.data.datasets import random_split
 from conduit.data.datasets.utils import stratified_split
-from conduit.data.datasets.vision import CdtVisionDataset, ImageTform, PillowTform
+from conduit.data.datasets.vision import CdtVisionDataset
 from conduit.fair.data.datasets import ACSDataset
 from conduit.transforms import MinMaxNormalize, TabularNormalize, ZScoreNormalize
 from loguru import logger
 from ranzen import some
 import torch
 from torch import Tensor
-import torchvision.transforms as T
 import wandb
 from wandb.sdk.lib.disabled import RunDisabled
 from wandb.wandb_run import Run
 
 from .common import D, Dataset, TrainDepTestSplit
+from .transforms import ImageTformCfg
 
 __all__ = [
     "DataSplitter",
@@ -47,23 +46,17 @@ class _VisionDataSplitter(DataSplitter):
     transductive: bool = False
     """Whether to include the test data in the pool of unlabelled data."""
 
-    train_transforms: Any = None  # T.Compose
-    test_transforms: Any = None  # T.Compose
-    dep_transforms: Any = None  # T.Compose
-
-    @classmethod
-    def _default_train_transforms(cls) -> ImageTform:
-        transform_ls: list[PillowTform] = []
-        transform_ls.append(T.ToTensor())
-        transform_ls.append(T.Normalize(mean=IMAGENET_STATS.mean, std=IMAGENET_STATS.std))
-        return T.Compose(transform_ls)
-
-    @classmethod
-    def _default_test_transforms(cls) -> ImageTform:
-        transform_ls: list[PillowTform] = []
-        transform_ls.append(T.ToTensor())
-        transform_ls.append(T.Normalize(mean=IMAGENET_STATS.mean, std=IMAGENET_STATS.std))
-        return T.Compose(transform_ls)
+    train_transforms: ImageTformCfg = field(
+        default_factory=ImageTformCfg, doc="Transformations of the training images."
+    )
+    test_transforms: ImageTformCfg = field(
+        default_factory=ImageTformCfg, doc="Transformations of the test images."
+    )
+    dep_transforms: ImageTformCfg | None = field(
+        default=None,
+        doc="Transformations of the deployment images. If not set, those of the training "
+        "images are used.",
+    )
 
     @abstractmethod
     def split(self, dataset: D) -> TrainDepTestSplit[D]:
@@ -76,22 +69,15 @@ class _VisionDataSplitter(DataSplitter):
             splits.deployment = splits.deployment.cat(splits.test, inplace=False)
         # Assign transforms if datasets are vision ones
         if isinstance(splits.train, CdtVisionDataset):
-            splits.train.transform = (
-                self._default_train_transforms()
-                if self.train_transforms is None
-                else self.train_transforms
-            )
+            splits.train.transform = self.train_transforms.build()
         if isinstance(splits.deployment, CdtVisionDataset):
             splits.deployment.transform = (
-                splits.train.transform if self.dep_transforms is None else self.dep_transforms  # type: ignore
+                splits.train.transform  # type: ignore
+                if self.dep_transforms is None
+                else self.dep_transforms.build()
             )
         if isinstance(splits.test, CdtVisionDataset):
-            splits.test.transform = self.test_transforms
-            splits.test.transform = (
-                self._default_test_transforms()
-                if self.test_transforms is None
-                else self.test_transforms
-            )
+            splits.test.transform = self.test_transforms.build()
 
         return splits
 
@@ -152,20 +138,30 @@ class RandomSplitter(_VisionDataSplitter):
     data_prop: float = 1.0
 
     # Dataset manipulation
-    dep_subsampling_props: dict[int, Any] | None = None
-    train_subsampling_props: dict[int, Any] | None = None
-    artifact_name: str | None = None
+    dep_subsampling_props: dict[int, dict[int, float] | float] | None = field(
+        default=None,
+        doc="Proportion of the deployment set to keep, by class (and by subgroup within it).",
+    )
+    train_subsampling_props: dict[int, dict[int, float] | float] | None = field(
+        default=None,
+        doc="Proportion of the training set to keep, by class (and by subgroup within it).",
+    )
+    artifact_name: str | None = field(
+        default=None,
+        doc="Name of the artifact that the split is saved as. '{machine}' in it is replaced "
+        "with the name of the machine, since the split depends on it.",
+    )
     save_as_artifact: bool = False
 
     def __post_init__(self) -> None:
         if not (0 < self.data_prop <= 1):
-            raise AttributeError("'data_prop' must be in the range (0, 1].")
+            raise ValueError("'data_prop' must be in the range (0, 1].")
         if (self.data_prop < 1) and self.save_as_artifact:
-            raise AttributeError("'data_prop' < 1 is incompatible with 'save_as_artifact'.")
+            raise ValueError("'data_prop' < 1 is incompatible with 'save_as_artifact'.")
         if not (0 < self.test_prop < 1):
-            raise AttributeError("'test_prop' must be in the range (0, 1).")
+            raise ValueError("'test_prop' must be in the range (0, 1).")
         if not (0 < self.dep_prop < 1):
-            raise AttributeError("'dep_prop' must be in the range (0, 1).")
+            raise ValueError("'dep_prop' must be in the range (0, 1).")
 
     @override
     def split(self, dataset: D) -> TrainDepTestSplit[D]:
@@ -220,7 +216,11 @@ class RandomSplitter(_VisionDataSplitter):
                 test_inds=torch.as_tensor(test_inds),
                 ds=dataset,
                 seed=self.seed,
-                artifact_name=self.artifact_name,
+                artifact_name=(
+                    None
+                    if self.artifact_name is None
+                    else self.artifact_name.format(machine=platform.node())
+                ),
             )
 
         return TrainDepTestSplit(train=train_data, deployment=dep_data, test=test_data)

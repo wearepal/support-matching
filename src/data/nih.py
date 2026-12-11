@@ -1,4 +1,4 @@
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any, Final, Literal, TypeAlias, override
 
@@ -7,7 +7,7 @@ import pandas as pd
 from sklearn.preprocessing import MultiLabelBinarizer
 import torch
 
-from src.data.common import DatasetFactory
+from src.data.common import DatasetFactory, process_data_dir
 
 __all__ = ["NIHChestXRayDataset", "NIHChestXRayDatasetCfg"]
 
@@ -76,9 +76,12 @@ _TARGET_ATTR_COLUMNS: Final[dict[NiHTargetAttr, str]] = {
 }
 
 
-@dataclass
+@dataclass(kw_only=True)
 class NIHChestXRayDatasetCfg(DatasetFactory):
-    root: Path | str
+    root: Path | None = field(
+        default=None,
+        doc="Directory of the dataset. If not set, a default for the current machine is used.",
+    )
     sens_attr: NiHSensAttr = "gender"
     target_attr: NiHTargetAttr | None = "cardiomegaly"
     transform: Any = None  # Optional[Union[Compose, BasicTransform, Callable[[Image], Any]]]
@@ -104,7 +107,7 @@ class NIHChestXRayDataset(CdtVisionDataset):
     """
 
     def __init__(self, cfg: NIHChestXRayDatasetCfg) -> None:
-        self.root = Path(cfg.root)
+        self.root = process_data_dir(cfg.root)
         self.sens_attr = cfg.sens_attr
         self.target_attr = cfg.target_attr
         self.metadata = pd.read_csv(self.root / "Data_Entry_2017.csv")

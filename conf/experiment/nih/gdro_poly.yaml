@@ -1,14 +1,15 @@
-# @package _global_
+# usage: +experiment/nih/gdro_poly
 
-# usage: +experiment=nih/gdro_poly
-
-defaults:
-    - /experiment/nih/fs_base
-    - override /alg: gdro
-    - _self_
-
-
+_defaults_:
+    _self_: experiment/nih/fs_base
+    alg:
+        _self_: gdro
+        opt: nih_fs
+        criterion: _some_
 alg:
+    # Selecting `alg` drops what fs_base set under it, so it's set again here.
+    steps: 10000
+    monitor: ROB_TPR
     alpha: 1.0
     normalize_loss: false
     gamma: 0.1
@@ -16,7 +17,6 @@ alg:
     btl: false
     adjustments: null
     criterion:
-        _target_: src.loss.PolynomialLoss
         mode: exp
         alpha: 1.0
 

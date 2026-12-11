@@ -1,0 +1,31 @@
+_defaults_:
+    _self_: random
+# log_dataset: ''
+seed: 42
+transductive: false
+dep_prop: 0.4
+test_prop: 0.2
+# data_prop: null
+dep_subsampling_props:
+    0:
+        0: 0.7
+        1: 0.4
+    1:
+        0: 0.2
+
+train_subsampling_props:
+    0:
+        1: 0.3
+    1:
+        0: 0.0
+train_transforms:
+    resize: 28
+    pad: 2
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]
+
+test_transforms:
+    resize: 28
+    pad: 2
+    mean: [0.5, 0.5, 0.5]
+    std: [0.5, 0.5, 0.5]

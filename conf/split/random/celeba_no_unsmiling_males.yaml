@@ -1,0 +1,5 @@
+---
+_defaults_:
+  _self_: random/celeba_base
+artifact_name: split_celeba_no_unsmiling_males_{machine}_${split.seed}
+train_subsampling_props: {0: {1: 0}} # Drop all unsmiling males

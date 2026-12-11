@@ -65,12 +65,9 @@ class KmeansOnClipEncodings(DcModule, Labeller):
     # cache_encoder: bool = False
     encodings_path: Path | None = None
 
-    # encoder: Optional[ClipVisualEncoder] = field(
-    #     init=False, default=None, metadata={"omegaconf_ignore": True}
-    # )
-    _fitted_kmeans: KMeans | None = field(
-        init=False, default=None, metadata={"omegaconf_ignore": True}
-    )
+    # encoder: Optional[ClipVisualEncoder] = field(init=False, default=None)
+    _fitted_kmeans: KMeans = field(init=False)
+    """The fitted k-means model; only available after `run()`."""
 
     @override
     def run(self, dm: DataModule, device: torch.device) -> Tensor:

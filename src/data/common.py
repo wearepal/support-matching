@@ -7,7 +7,6 @@ from typing import Final, Generic, TypeVar
 
 from conduit.data import TernarySample, UnloadedData
 from conduit.data.datasets import CdtDataset
-from hydra.utils import to_absolute_path
 from torch import Tensor
 
 __all__ = [
@@ -33,13 +32,14 @@ DATA_DIRS: Final[dict[str, str]] = {
 def find_data_dir() -> str:
     """Find data directory for the current machine based on predefined mappings."""
     name_of_machine = platform.node()  # name of machine as reported by operating system
-    return DATA_DIRS.get(name_of_machine, to_absolute_path("data"))
+    return DATA_DIRS.get(name_of_machine, str(Path("data").resolve()))
 
 
 def process_data_dir(root: Path | str | None) -> Path:
+    """Resolve the data directory; if `root` is not given, pick a default for the machine."""
     if root is None:
         return Path(find_data_dir())
-    return Path(to_absolute_path(str(root))).resolve()
+    return Path(root).resolve()
 
 
 type Dataset[X: UnloadedData] = CdtDataset[TernarySample[Tensor], X, Tensor, Tensor]

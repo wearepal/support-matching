@@ -1,0 +1,7 @@
+# usage: --multirun run.sweeper=fs_dro
+_defaults_:
+    _self_: fs_erm
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.eta: interval(0.1, 0.5)

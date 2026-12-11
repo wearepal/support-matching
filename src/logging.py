@@ -1,9 +1,13 @@
 from collections.abc import Sequence
 from dataclasses import asdict, dataclass
+import json
+from pathlib import Path
+import shlex
+import sys
 from typing import Any, Literal, TypeAlias, Union
 
 from conduit.data.datasets.vision.base import CdtVisionDataset
-from ranzen.hydra import reconstruct_cmd
+import nematocyte
 import torch
 from torch import Tensor
 import torchvision
@@ -12,7 +16,7 @@ import wandb
 
 from src.data.data_module import DataModule
 
-__all__ = ["WandbConf", "log_attention", "log_images"]
+__all__ = ["WandbConf", "log_attention", "log_images", "reconstruct_cmd"]
 
 Run: TypeAlias = Union[  # noqa: UP007
     wandb.sdk.wandb_run.Run,
@@ -22,6 +26,20 @@ Run: TypeAlias = Union[  # noqa: UP007
 
 
 WandbMode: TypeAlias = Literal["online", "offline", "disabled"]
+
+
+def reconstruct_cmd() -> str:
+    """Reconstruct the command that started this job, with the job's own overrides.
+
+    In a multirun, the overrides include the values of the sweep for this job.
+    """
+    program = Path(sys.argv[0]).name
+    try:
+        job_dir = Path(nematocyte.job()["dir"])
+    except nematocyte.ConfigError:  # not inside a run
+        return shlex.join([program, *sys.argv[1:]])
+    overrides = json.loads((job_dir / ".nematocyte" / "overrides.json").read_text())
+    return shlex.join([program, *overrides])
 
 
 @dataclass

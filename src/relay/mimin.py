@@ -1,21 +1,21 @@
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Annotated, Any
 
 from loguru import logger
+import nematocyte
+from pydantic import Discriminator, Tag
 
 from src.algs import MiMin
 from src.algs.adv import Evaluator
-from src.arch.autoencoder import AeFactory, AeFromArtifact, ResNetAE, SimpleConvAE, VqGanAe
+from src.arch.autoencoder import AeFromArtifact, ResNetAE, SimpleConvAE, VqGanAe
 from src.arch.predictors.fcn import Fcn
-from src.data.common import DatasetFactory
+from src.data.factories import Camelyon17Cfg, CelebACfg, ColoredMNISTCfg
 from src.data.nih import NIHChestXRayDatasetCfg
-from src.hydra_confs.datasets import Camelyon17Cfg, CelebACfg, ColoredMNISTCfg
 from src.labelling.pipeline import (
     CentroidalLabelNoiser,
     GroundTruthLabeller,
     KmeansOnClipEncodings,
     LabelFromArtifact,
-    Labeller,
     NullLabeller,
     UniformLabelNoiser,
 )
@@ -26,50 +26,46 @@ from .base import BaseRelay
 __all__ = ["MiMinRelay"]
 
 
+type DatasetGroup = Annotated[
+    Annotated[ColoredMNISTCfg, Tag("cmnist")]
+    | Annotated[CelebACfg, Tag("celeba")]
+    | Annotated[Camelyon17Cfg, Tag("camelyon17")]
+    | Annotated[NIHChestXRayDatasetCfg, Tag("nih")],
+    Discriminator(nematocyte.pick),
+]
+
+type AeArchGroup = Annotated[
+    Annotated[AeFromArtifact, Tag("artifact")]
+    | Annotated[ResNetAE, Tag("resnet")]
+    | Annotated[SimpleConvAE, Tag("simple")]
+    | Annotated[VqGanAe, Tag("vqgan")],
+    Discriminator(nematocyte.pick),
+]
+
+type LabellerGroup = Annotated[
+    Annotated[CentroidalLabelNoiser, Tag("centroidal_noise")]
+    | Annotated[GroundTruthLabeller, Tag("gt")]
+    | Annotated[KmeansOnClipEncodings, Tag("kmeans")]
+    | Annotated[LabelFromArtifact, Tag("artifact")]
+    | Annotated[NullLabeller, Tag("none")]
+    | Annotated[UniformLabelNoiser, Tag("uniform_noise")],
+    Discriminator(nematocyte.pick),
+]
+
+
 @dataclass(eq=False, kw_only=True)
 class MiMinRelay(BaseRelay):
-    defaults: list[Any] = field(
-        default_factory=lambda: [
-            "_self_",  # `_self_` (this class) has to come first for correct overriding
-            {"ae_arch": "simple"},
-            {"ds": "cmnist"},
-            {"labeller": "none"},
-            {"split": "random"},
-        ]
-    )
-
     alg: MiMin = field(default_factory=MiMin)
-    ae_arch: AeFactory
+    ae_arch: AeArchGroup = field(default_factory=SimpleConvAE, doc="Autoencoder architecture.")
     disc_arch: Fcn = field(default_factory=Fcn)
     disc: OptimizerCfg = field(default_factory=OptimizerCfg)
     eval: Evaluator = field(default_factory=Evaluator)
     ae: SplitAeCfg = field(default_factory=SplitAeCfg)
     ae_opt: OptimizerCfg = field(default_factory=OptimizerCfg)
-    ds: DatasetFactory
-    labeller: Labeller
-
-    options: ClassVar[dict[str, dict[str, type]]] = BaseRelay.options | {
-        "ds": {
-            "cmnist": ColoredMNISTCfg,
-            "celeba": CelebACfg,
-            "camelyon17": Camelyon17Cfg,
-            "nih": NIHChestXRayDatasetCfg,
-        },
-        "ae_arch": {
-            "artifact": AeFromArtifact,
-            "resnet": ResNetAE,
-            "simple": SimpleConvAE,
-            "vqgan": VqGanAe,
-        },
-        "labeller": {
-            "centroidal_noise": CentroidalLabelNoiser,
-            "gt": GroundTruthLabeller,
-            "kmeans": KmeansOnClipEncodings,
-            "artifact": LabelFromArtifact,
-            "none": NullLabeller,
-            "uniform_noise": UniformLabelNoiser,
-        },
-    }
+    ds: DatasetGroup = field(default_factory=ColoredMNISTCfg, doc="The dataset.")
+    labeller: LabellerGroup = field(
+        default_factory=NullLabeller, doc="How the deployment set is labelled."
+    )
 
     def run(self, raw_config: dict[str, Any] | None = None) -> None:
         ds = self.ds()

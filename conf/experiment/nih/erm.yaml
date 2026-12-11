@@ -1,11 +1,14 @@
-# @package _global_
+# usage: +experiment/nih/erm
 
-# usage: +experiment=nih/erm
-
-defaults:
-    - /experiment/nih/fs_base
-    - override /alg: erm
-    - _self_
+_defaults_:
+    _self_: experiment/nih/fs_base
+    alg:
+        _self_: erm
+        opt: nih_fs
+alg:
+    # Selecting `alg` drops what fs_base set under it, so it's set again here.
+    steps: 10000
+    monitor: ROB_TPR
 
 wandb:
     group: erm_nih_${ds.sens_attr}_${ds.target_attr}_sb10

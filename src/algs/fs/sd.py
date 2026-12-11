@@ -2,7 +2,6 @@ from dataclasses import dataclass, field
 from typing import override
 
 from conduit.types import Loss
-from omegaconf.listconfig import ListConfig
 from ranzen.torch.loss import CrossEntropyLoss, ReductionType, reduce
 import torch
 from torch import Tensor
@@ -23,14 +22,10 @@ class SdCrossEntropyLoss(nn.Module, Loss):
         self,
         loss_fn: Loss | None = None,
         *,
-        lambda_: float | tuple[float, ...] | list[float] | ListConfig = 1.0,
-        gamma: float | tuple[float, ...] | list[float] | ListConfig = 0.0,
+        lambda_: float | tuple[float, ...] | list[float] = 1.0,
+        gamma: float | tuple[float, ...] | list[float] = 0.0,
     ) -> None:
         super().__init__()
-        if isinstance(lambda_, ListConfig):
-            lambda_ = list(lambda_)
-        if isinstance(gamma, ListConfig):
-            gamma = list(gamma)
         if loss_fn is None:
             cross_entropy: Loss = CrossEntropyLoss(reduction=ReductionType.mean)
             loss_fn = cross_entropy
@@ -73,11 +68,15 @@ class SdErm(Erm):
         https://arxiv.org/abs/2011.09468
     """
 
-    lambda_: list[float] = field(default_factory=lambda: [1.0])
-    gamma: list[float] = field(default_factory=lambda: [0.0])
+    lambda_: float | list[float] = field(
+        default_factory=lambda: [1.0],
+        doc="Strength of the regularization; a list gives one value per class.",
+    )
+    gamma: float | list[float] = field(
+        default_factory=lambda: [0.0],
+        doc="Target value of the logits; a list gives one value per class.",
+    )
 
-    def __post_init__(self) -> None:
-        self.criterion: SdCrossEntropyLoss = SdCrossEntropyLoss(
-            lambda_=self.lambda_, gamma=self.gamma
-        )
-        super().__post_init__()
+    @override
+    def build_criterion(self) -> SdCrossEntropyLoss:
+        return SdCrossEntropyLoss(lambda_=self.lambda_, gamma=self.gamma)

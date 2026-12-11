@@ -1,14 +1,15 @@
-from dataclasses import dataclass
-from typing import Any, override
+from dataclasses import dataclass, field
+from typing import override
 
+from conduit.types import Loss
 from ranzen import gcopy
 from ranzen.torch import WeightedBatchSampler
 from torch import Tensor
 import torch.nn as nn
 
 from src.data import DataModule, EvalTuple
+from src.loss import PolynomialLossCfg
 from src.models import Classifier
-from src.models.utils import none_default
 
 from .base import FsAlg
 
@@ -19,19 +20,24 @@ __all__ = ["Jtt"]
 class Jtt(FsAlg):
     id_steps: float | int = 0.02
     lambda_uw: float | None = None
-    criterion: Any = none_default()  # Optional[Loss]
+    criterion: PolynomialLossCfg | None = field(
+        default=None, doc="The loss function. If not set, cross-entropy is used."
+    )
+
+    def build_criterion(self) -> Loss | None:
+        return None if self.criterion is None else self.criterion.build()
 
     def __post_init__(self) -> None:
         if isinstance(self.id_steps, float):
             if not (0 <= self.id_steps <= 1):
-                raise AttributeError("If 'id_steps' is a float, it must be in the range [0, 1].")
+                raise ValueError("If 'id_steps' is a float, it must be in the range [0, 1].")
         super().__post_init__()
 
     @override
     def routine(self, dm: DataModule, *, model: nn.Module) -> EvalTuple[Tensor, None]:
         model_id = gcopy(model, deep=True)
         # Stage one: identification
-        classifier = Classifier(model=model_id, opt=self.opt, criterion=self.criterion)
+        classifier = Classifier(model=model_id, opt=self.opt, criterion=self.build_criterion())
         id_steps = (
             self.id_steps if isinstance(self.id_steps, int) else round(self.id_steps * self.steps)
         )

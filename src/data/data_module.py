@@ -52,7 +52,7 @@ StratSamplerType: TypeAlias = Literal["exact", "approx_group", "approx_class"]
 
 @dataclass
 class DataModuleConf:
-    """DataModule settings that are configurable by hydra."""
+    """DataModule settings that are configurable in the config files."""
 
     batch_size_tr: int = 1
     batch_size_te: int | None = None

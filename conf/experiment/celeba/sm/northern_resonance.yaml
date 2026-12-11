@@ -1,18 +1,12 @@
-# @package _global_
+# usage: +experiment/celeba/sm/northern_resonance
 
-# usage: +experiment=celeba/sm/northern_resonance
-
-defaults:
-    - override /ae_arch: artifact
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /ds: [celeba/gender_smiling]
-    - override /labeller: gt
-    - override /split: [celeba/artifact/base]
-    - override /disc_arch: set
-    - override /scorer: [celeba/sm]
-    - _self_
-
+_defaults_:
+    ae_arch: artifact
+    ds: celeba/gender_smiling
+    labeller: gt
+    split: artifact/celeba_base
+    disc_arch: set
+    scorer: neural/celeba_sm
 seed: 0
 dm:
     batch_size_tr: 4
@@ -77,7 +71,7 @@ eval:
         lr: 1.e-4
         scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
         scheduler_kwargs:
-            T_max: ${ eval.steps }
+            T_max: ${eval.steps}
             eta_min: 5e-7
 
 wandb:

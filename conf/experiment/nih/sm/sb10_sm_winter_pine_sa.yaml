@@ -1,11 +1,7 @@
-# @package _global_
-
-# usage: +experiment=nih/sb10_sm_winter_pine_sa
-defaults:
-    - /experiment/nih/sm/sb10_sm_winter_pine
-    - override /labeller: centroidal_noise
-    - _self_
-
+# usage: +experiment/nih/sm/sb10_sm_winter_pine_sa
+_defaults_:
+    _self_: experiment/nih/sm/sb10_sm_winter_pine
+    labeller: centroidal_noise
 labeller:
     enc_batch_size: 64
     metric: COSINE

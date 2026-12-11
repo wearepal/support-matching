@@ -60,7 +60,7 @@ def _maybe_spectral_norm(module: nn.Module, *, name: str = "weight") -> None:
 
 @dataclass
 class DiscOptimizerCfg(OptimizerCfg):
-    """These are the parameters to `NeuralDiscriminator` which are configurable by hydra."""
+    """These are the parameters to `NeuralDiscriminator` which are configurable in the config files."""
 
     criterion: GanLoss = "LOGISTIC_NS"
 

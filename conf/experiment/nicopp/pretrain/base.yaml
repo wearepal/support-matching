@@ -1,15 +1,9 @@
-# @package _global_
-
-defaults:
-    - /alg: supmatch_no_disc
-    - override /dm: nicopp
-    - override /ds: nicopp
-    - override /labeller: gt
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /split: [nicopp/change_is_hard]
-    - _self_
-
+_defaults_:
+    alg: supmatch_no_disc
+    dm: nicopp
+    ds: nicopp
+    labeller: gt
+    split: artifact/nicopp_change_is_hard
 alg:
     use_amp: True
     steps: 30000

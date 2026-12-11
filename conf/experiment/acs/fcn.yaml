@@ -1,28 +1,23 @@
-# @package _global_
-
-defaults:
-    # - /alg: supmatch_no_disc
-    - override /dm: acs
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /ds: [acs/employment_dis_fl]
-    - override /split: [acs/employment_dis]
-    - override /labeller: gt
-    - override /ae_arch: fcn
-
+_defaults_:
+    # alg: supmatch_no_disc
+    dm: acs
+    ds: acs/employment_dis_fl
+    split: acs_employment_dis
+    labeller: gt
+    ae_arch: fcn
 alg:
     use_amp: False
     pred:
-        lr: ${ ae_opt.lr }
-        optimizer_cls: ${ ae_opt.optimizer_cls }
-        # weight_decay: ${ ae_opt.weight_decay }
-        scheduler_cls: ${ ae_opt.scheduler_cls }
+        lr: ${ae_opt.lr}
+        optimizer_cls: ${ae_opt.optimizer_cls}
+        # weight_decay: ${ae_opt.weight_decay}
+        scheduler_cls: ${ae_opt.scheduler_cls}
         scheduler_kwargs:
-            T_max: ${ ae_opt.scheduler_kwargs.T_max }
-            eta_min: ${ ae_opt.scheduler_kwargs.eta_min }
+            T_max: ${ae_opt.scheduler_kwargs.T_max}
+            eta_min: ${ae_opt.scheduler_kwargs.eta_min}
     steps: 10000
     val_freq: 1000
-    log_freq: ${ alg.steps }
+    log_freq: ${alg.steps}
     num_disc_updates: 3
     disc_loss_w: 0.03
     # ga_steps: 1
@@ -38,7 +33,7 @@ ae_opt:
     weight_decay: 1.e-2
     scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
     scheduler_kwargs:
-        T_max: ${ alg.steps }
+        T_max: ${alg.steps}
         eta_min: 1.e-6
 
 ae_arch:
@@ -48,7 +43,7 @@ ae_arch:
     dropout_prob: 0.1
 
 split:
-    seed: ${ seed }
+    seed: ${seed}
 
 eval:
     steps: 5000
@@ -61,5 +56,5 @@ eval:
         optimizer_cls: ADAM
         scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
         scheduler_kwargs:
-            T_max: ${ eval.steps }
+            T_max: ${eval.steps}
             eta_min: 5e-7

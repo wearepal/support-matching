@@ -1,8 +1,4 @@
-# @package ae_arch
 ---
-defaults:
-  - /ae_arch/vqgan@_here_
-  - _self_
 latent_dim: 256
 init_chans: 32
 attn_resolutions: [16]

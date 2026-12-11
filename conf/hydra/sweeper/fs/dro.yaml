@@ -1,7 +1,0 @@
-# @package hydra.sweeper
-defaults:
-    - /hydra/sweeper/fs/erm
-    - _self_
-
-params:
-    alg.eta: interval(0.1, 0.5)

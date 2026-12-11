@@ -1,0 +1,9 @@
+# usage: --multirun run.sweeper=fs_gdro
+_defaults_:
+    _self_: fs_erm
+study_name: gdro
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.alpha: interval(0.1, 10)
+    # alg.normalize_loss: choice(true, false)

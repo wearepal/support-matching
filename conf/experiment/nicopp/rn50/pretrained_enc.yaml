@@ -1,16 +1,10 @@
-# @package _global_
-
-defaults:
-    - /eval: nicopp
-    - override /ds: nicopp
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /split: [nicopp/change_is_hard]
-    - override /dm: nicopp
-    - override /labeller: gt
-    - override /ae_arch: [resnet/rn50_256_pre]
-    - _self_
-
+_defaults_:
+    eval: nicopp
+    ds: nicopp
+    split: artifact/nicopp_change_is_hard
+    dm: nicopp
+    labeller: gt
+    ae_arch: resnet/rn50_256_pre
 ae:
     zs_dim: 6
     zs_transform: none
@@ -21,8 +15,8 @@ ae_opt:
 alg:
     use_amp: true
     pred:
-        lr: ${ ae_opt.lr }
-    log_freq: ${ alg.steps }
+        lr: ${ae_opt.lr}
+    log_freq: ${alg.steps}
     val_freq: 200
     num_disc_updates: 5
     # enc_loss_w: 0.0001

@@ -1,23 +1,17 @@
-# @package _global_
-
-defaults:
-    - /ae_opt: cosine_annealing
-    - /alg: only_pred_y_loss
-    - /eval: nicopp
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /ae_arch: [resnet/rn50_256_pre]
-    - override /dm: nicopp
-    - override /ds: nicopp
-    - override /labeller: gt
-    - override /split: [nicopp/change_is_hard]
-    - _self_
-
+_defaults_:
+    ae_opt: cosine_annealing
+    alg: only_pred_y_loss
+    eval: nicopp
+    ae_arch: resnet/rn50_256_pre
+    dm: nicopp
+    ds: nicopp
+    labeller: gt
+    split: artifact/nicopp_change_is_hard
 alg:
     steps: 30000
     use_amp: true
     pred:
-        lr: ${ ae_opt.lr }
+        lr: ${ae_opt.lr}
     log_freq: 100000000000  # never
     val_freq: 1000
 

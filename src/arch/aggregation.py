@@ -166,9 +166,7 @@ class KvqAggregator(BatchAggregator):
 @dataclass(repr=False, eq=False)
 class GatedAggregator(BatchAggregator):
     dim: int
-    attention_weights: Tensor | None = field(
-        init=False, default=None, metadata={"omegaconf_ignore": True}
-    )
+    attention_weights: Tensor | None = field(init=False, default=None)
 
     def __post_init__(self) -> None:
         self.v: Parameter = Parameter(torch.empty(self.dim, self.dim), requires_grad=True)

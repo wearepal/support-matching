@@ -1,13 +1,9 @@
-# @package _global_
-
 # settings for pretraining an autoencoder
-# usage: +experiment=nicopp/pretrain/resnet
+# usage: +experiment/nicopp/pretrain/resnet
 
-defaults:
-    - /experiment/nicopp/pretrain/base
-    - override /ae_arch: resnet
-    - _self_
-
+_defaults_:
+    _self_: experiment/nicopp/pretrain/base
+    ae_arch: resnet
 ae_arch:
     version: RN18
     first_conv: True

@@ -1,0 +1,7 @@
+_doc_: Optimizer of the fair-supervised baselines on NIH.
+lr: 1.e-4
+weight_decay: 0
+scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
+scheduler_kwargs:
+    T_max: ${alg.steps}
+    eta_min: 5e-7

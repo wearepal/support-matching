@@ -1,0 +1,10 @@
+# usage: --multirun run.sweeper=fs_gdro_poly
+_defaults_:
+    _self_: fs_gdro
+study_name: gdro_poly
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.alpha: interval(0.1, 10)
+    alg.criterion.alpha: interval(0.1, 10.0)
+    alg.criterion.mode: choice(exp, logit)

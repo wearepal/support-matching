@@ -1,34 +1,38 @@
 from dataclasses import dataclass, field
 import os
-from typing import ClassVar
+from typing import Annotated
 
 from loguru import logger
+import nematocyte
+from pydantic import Discriminator, Tag
 from ranzen.torch import random_seed
 import torch
 
 from src.data import DataModule, DataModuleConf, RandomSplitter, SplitFromArtifact
 from src.data.common import Dataset
-from src.data.splitter import DataSplitter, TabularSplitter
+from src.data.splitter import TabularSplitter
 from src.labelling import Labeller
 from src.logging import WandbConf
 
-__all__ = ["BaseRelay"]
+__all__ = ["BaseRelay", "SplitterGroup"]
+
+
+type SplitterGroup = Annotated[
+    Annotated[RandomSplitter, Tag("random")]
+    | Annotated[SplitFromArtifact, Tag("artifact")]
+    | Annotated[TabularSplitter, Tag("tabular")],
+    Discriminator(nematocyte.pick),
+]
 
 
 @dataclass(eq=False, kw_only=True)
 class BaseRelay:
     dm: DataModuleConf = field(default_factory=DataModuleConf)
-    split: DataSplitter
+    split: SplitterGroup = field(
+        default_factory=RandomSplitter, doc="How the dataset is split into train/dep/test."
+    )
     wandb: WandbConf = field(default_factory=WandbConf)
     seed: int = 0
-
-    options: ClassVar[dict[str, dict[str, type]]] = {
-        "split": {
-            "random": RandomSplitter,
-            "artifact": SplitFromArtifact,
-            "tabular": TabularSplitter,
-        }
-    }
 
     def init_dm(
         self,

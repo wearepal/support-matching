@@ -1,26 +1,16 @@
-from dataclasses import dataclass
+from collections.abc import Iterable
+from dataclasses import dataclass, field
 from functools import cached_property
-from typing import (
-    Any,
-    ClassVar,
-    Final,
-    Generic,
-    Literal,
-    Protocol,
-    TypeAlias,
-    TypeVar,
-    cast,
-    override,
-)
+from typing import Any, ClassVar, Final, Generic, Literal, Protocol, TypeAlias, TypeVar, override
 
 from conduit.types import LRScheduler
-from hydra.utils import instantiate
-from omegaconf import OmegaConf
-from omegaconf.dictconfig import DictConfig
 import torch
 from torch import Tensor
 from torch.cuda.amp.grad_scaler import GradScaler
 import torch.nn as nn
+from torch.nn.parameter import Parameter
+
+from src.utils import import_string
 
 from .utils import DcModule, exclude_from_weight_decay
 
@@ -42,9 +32,31 @@ class OptimizerCfg:
     optimizer_cls: Optimizer = "ADAM"
     lr: float = 5.0e-4
     weight_decay: float = 0
-    optimizer_kwargs: dict | None = None
-    scheduler_cls: str | None = None
-    scheduler_kwargs: dict | None = None
+    optimizer_kwargs: dict[str, Any] | None = field(
+        default=None, doc="Further keyword arguments for the optimizer."
+    )
+    scheduler_cls: str | None = field(
+        default=None,
+        doc="Import path of the LR scheduler class, e.g. torch.optim.lr_scheduler.CosineAnnealingLR.",
+    )
+    scheduler_kwargs: dict[str, Any] | None = field(
+        default=None, doc="Keyword arguments for the LR scheduler."
+    )
+
+    def build_optimizer(
+        self, named_params: Iterable[tuple[str, Parameter]]
+    ) -> torch.optim.Optimizer:
+        kwargs: dict[str, Any] = {"weight_decay": self.weight_decay, "lr": self.lr}
+        if self.optimizer_kwargs is not None:
+            kwargs.update(self.optimizer_kwargs)
+        params = exclude_from_weight_decay(named_params, weight_decay=kwargs["weight_decay"])
+        return _OPTIMIZERS[self.optimizer_cls](**kwargs, params=params)
+
+    def build_scheduler(self, optimizer: torch.optim.Optimizer) -> LRScheduler | None:
+        if self.scheduler_cls is None:
+            return None
+        scheduler_cls = import_string(self.scheduler_cls)
+        return scheduler_cls(optimizer=optimizer, **(self.scheduler_kwargs or {}))
 
 
 class ModuleLike(Protocol):
@@ -63,26 +75,11 @@ class Model(DcModule, Generic[M]):
 
     @cached_property
     def optimizer(self) -> torch.optim.Optimizer:
-        optimizer_config = DictConfig({"weight_decay": self.opt.weight_decay, "lr": self.opt.lr})
-        if self.opt.optimizer_kwargs is not None:
-            optimizer_config.update(self.opt.optimizer_kwargs)
-
-        params = exclude_from_weight_decay(
-            self.named_parameters(), weight_decay=optimizer_config["weight_decay"]
-        )
-        kwargs = OmegaConf.to_container(optimizer_config, resolve=True)
-        assert isinstance(kwargs, dict)
-        optimizer_cls = _OPTIMIZERS[self.opt.optimizer_cls]
-        return optimizer_cls(**cast(dict[str, Any], kwargs), params=params)
+        return self.opt.build_optimizer(self.named_parameters())
 
     @cached_property
     def scheduler(self) -> LRScheduler | None:
-        if self.opt.scheduler_cls is not None:
-            scheduler_config = DictConfig({"_target_": self.opt.scheduler_cls})
-            if self.opt.scheduler_kwargs is not None:
-                scheduler_config.update(self.opt.scheduler_kwargs)
-            return instantiate(scheduler_config, optimizer=self.optimizer)
-        return None
+        return self.opt.build_scheduler(self.optimizer)
 
     def step(self, grad_scaler: GradScaler | None = None, scaler_update: bool = True) -> None:
         if grad_scaler is None:

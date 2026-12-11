@@ -1,0 +1,11 @@
+_defaults_:
+    _self_: artifact
+artifact_name: nih_gender_infiltration_sb10_kyiv_1
+version: 0
+transductive: false
+train_transforms:
+    resize: 224
+    random_horizontal_flip: true
+
+test_transforms:
+    resize: 224

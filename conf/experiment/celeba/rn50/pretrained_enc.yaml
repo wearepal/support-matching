@@ -1,14 +1,8 @@
-# @package _global_
-
-defaults:
-    - override /ds: celeba
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /split: [celeba/random/no_nonblond_females]
-    - override /labeller: gt
-    - override /ae_arch: [resnet/rn50_256_pre]
-    - _self_
-
+_defaults_:
+    ds: celeba
+    split: random/celeba_no_nonblond_females
+    labeller: gt
+    ae_arch: resnet/rn50_256_pre
 ae:
     zs_dim: 6
     zs_transform: none
@@ -19,8 +13,8 @@ ae_opt:
 alg:
     use_amp: true
     pred:
-        lr: ${ ae_opt.lr }
-    log_freq: ${ alg.steps }
+        lr: ${ae_opt.lr}
+    log_freq: ${alg.steps}
     val_freq: 200
     num_disc_updates: 5
     # enc_loss_w: 0.0001
@@ -59,5 +53,5 @@ eval:
         lr: 1.e-4
         scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
         scheduler_kwargs:
-            T_max: ${ eval.steps }
+            T_max: ${eval.steps}
             eta_min: 5e-7
