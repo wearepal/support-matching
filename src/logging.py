@@ -7,6 +7,7 @@ import sys
 from typing import Any, Literal, TypeAlias, Union
 
 from conduit.data.datasets.vision.base import CdtVisionDataset
+from loguru import logger
 import nematocyte
 import torch
 from torch import Tensor
@@ -16,7 +17,7 @@ import wandb
 
 from src.data.data_module import DataModule
 
-__all__ = ["WandbConf", "log_attention", "log_images", "reconstruct_cmd"]
+__all__ = ["WandbConf", "configure_logging", "log_attention", "log_images", "reconstruct_cmd"]
 
 Run: TypeAlias = Union[  # noqa: UP007
     wandb.sdk.wandb_run.Run,
@@ -26,6 +27,21 @@ Run: TypeAlias = Union[  # noqa: UP007
 
 
 WandbMode: TypeAlias = Literal["online", "offline", "disabled"]
+
+
+def configure_logging() -> None:
+    """Send all log messages of the current job to the terminal and to its `run.log`.
+
+    nematocyte only sets up Python's `logging`, which libraries use; this project logs with
+    loguru. Both append to the same file, at the level that is set with `run.log=...`.
+    """
+    nematocyte.configure_logging()
+    job = nematocyte.job()
+    # Removing the old sinks also closes the file of the previous job in a multirun.
+    logger.remove()
+    logger.add(sys.stderr, level=job["log_level"])
+    # `diagnose` would add the values of variables, such as whole tensors, to tracebacks.
+    logger.add(Path(job["dir"]) / "run.log", level=job["log_level"], diagnose=False)
 
 
 def reconstruct_cmd() -> str:
