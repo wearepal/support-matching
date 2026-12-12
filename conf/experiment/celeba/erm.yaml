@@ -1,11 +1,14 @@
-# @package _global_
+# usage: +experiment/celeba/erm
 
-# usage: +experiment=celeba/erm
-
-defaults:
-    - /experiment/celeba/fs_base
-    - override /alg: erm
-    - _self_
+_defaults_:
+    _self_: experiment/celeba/fs_base
+    alg:
+        _self_: erm
+        opt: celeba_fs
+alg:
+    # Selecting `alg` drops what fs_base set under it, so it's set again here.
+    steps: 20000
+    monitor: ROB_ACC
 
 wandb:
     group: erm_${split.artifact_name}

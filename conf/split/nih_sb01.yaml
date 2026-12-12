@@ -1,0 +1,15 @@
+_defaults_:
+    _self_: random
+seed: 0
+transductive: false
+dep_prop: 0.4
+test_prop: 0.2
+data_prop: 1.0
+dep_subsampling_props: null
+train_subsampling_props: {0: {1: 0}} # Drop all females belonging to the negative (not diseased) class
+train_transforms:
+    resize: 256
+    random_horizontal_flip: true
+
+test_transforms:
+    resize: 256

@@ -46,6 +46,6 @@ class DroLoss(nn.Module, Loss):
 class Dro(Erm):
     eta: float = 0.5
 
-    def __post_init__(self) -> None:
-        self.criterion = DroLoss(self.criterion, eta=self.eta, reduction=ReductionType.mean)
-        super().__post_init__()
+    @override
+    def build_criterion(self) -> DroLoss:
+        return DroLoss(super().build_criterion(), eta=self.eta, reduction=ReductionType.mean)

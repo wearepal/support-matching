@@ -1,17 +1,11 @@
-# @package _global_
+# usage: +experiment/nih/sb10_mimin
 
-# usage: +experiment=nih/sb10_mimin
-
-defaults:
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /ds: [nih/gender_infiltration]
-    - override /labeller: gt
-    - override /split: [nih/sb10_gender_infiltration_art]
-    # - override /ae_arch: resnet
-    - override /ae_arch: [artifact/nih/gender_infiltration_sb10_0_vqgan]
-    - _self_
-
+_defaults_:
+    ds: nih/gender_infiltration
+    labeller: gt
+    split: nih_sb10_gender_infiltration_art
+    # ae_arch: resnet
+    ae_arch: artifact/nih_gender_infiltration_sb10_0_vqgan
 dm:
     batch_size_tr: 4
     batch_size_te: 64
@@ -66,7 +60,7 @@ eval:
         lr: 1.e-4
         scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
         scheduler_kwargs:
-            T_max: ${ alg.steps }
+            T_max: ${alg.steps}
             eta_min: 5e-7
 
 wandb:

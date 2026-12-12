@@ -99,7 +99,7 @@ ZsTransform: TypeAlias = Literal["none", "round_ste", "soft_classification"]
 
 @dataclass
 class SplitAeCfg:
-    """These are the parameters to `SplitLatentAe` which are configurable by hydra."""
+    """These are the parameters to `SplitLatentAe` which are configurable in the config files."""
 
     zs_dim: int | float = 1
     zs_transform: ZsTransform = "none"

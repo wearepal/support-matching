@@ -1,0 +1,15 @@
+---
+_doc_: Settings shared by the random CelebA splits.
+seed: 0
+transductive: false
+dep_prop: 0.4
+test_prop: 0.2
+data_prop: 1.0
+dep_subsampling_props: null
+train_transforms:
+    resize: 224
+    center_crop: 224
+
+test_transforms:
+    resize: 224
+    center_crop: 224

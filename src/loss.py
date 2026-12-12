@@ -1,3 +1,4 @@
+from dataclasses import dataclass, field
 import math
 from typing import Literal, TypeAlias, override
 
@@ -9,7 +10,7 @@ from torch import Tensor
 import torch.nn as nn
 import torch.nn.functional as F
 
-__all__ = ["GeneralizedCELoss", "MixedLoss", "PolynomialLoss"]
+__all__ = ["GeneralizedCELoss", "MixedLoss", "PolynomialLoss", "PolynomialLossCfg"]
 
 
 class MixedLoss(nn.Module):
@@ -140,3 +141,14 @@ class PolynomialLoss(nn.Module, Loss):
         if instance_weight is not None:
             losses *= instance_weight.view_as(losses)
         return reduce(losses, reduction_type=self.reduction)
+
+
+@dataclass(kw_only=True)
+class PolynomialLossCfg:
+    """Poly-tailed margin-based loss; see `PolynomialLoss`."""
+
+    mode: Mode = field(default="exp", doc="How the loss is defined for margins below 1.")
+    alpha: float = field(default=1.0, doc="Exponent of the polynomial tail.")
+
+    def build(self) -> PolynomialLoss:
+        return PolynomialLoss(mode=self.mode, alpha=self.alpha)

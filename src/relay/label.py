@@ -1,16 +1,16 @@
 from dataclasses import dataclass, field
-from typing import Any, ClassVar
+from typing import Annotated, Any
 
-from src.data.common import DatasetFactory
-from src.data.factories import ACSCfg
+import nematocyte
+from pydantic import Discriminator, Tag
+
+from src.data.factories import ACSCfg, Camelyon17Cfg, CelebACfg, ColoredMNISTCfg
 from src.data.nih import NIHChestXRayDatasetCfg
 from src.data.utils import resolve_device
-from src.hydra_confs.datasets import Camelyon17Cfg, CelebACfg, ColoredMNISTCfg
 from src.labelling.pipeline import (
     CentroidalLabelNoiser,
     ClipClassifier,
     KmeansOnClipEncodings,
-    Labeller,
     UniformLabelNoiser,
 )
 
@@ -19,36 +19,31 @@ from .base import BaseRelay
 __all__ = ["LabelRelay"]
 
 
+type DatasetGroup = Annotated[
+    Annotated[ACSCfg, Tag("acs")]
+    | Annotated[ColoredMNISTCfg, Tag("cmnist")]
+    | Annotated[CelebACfg, Tag("celeba")]
+    | Annotated[Camelyon17Cfg, Tag("camelyon17")]
+    | Annotated[NIHChestXRayDatasetCfg, Tag("nih")],
+    Discriminator(nematocyte.pick),
+]
+
+type LabellerGroup = Annotated[
+    Annotated[CentroidalLabelNoiser, Tag("centroidal_noise")]
+    | Annotated[ClipClassifier, Tag("classifier")]
+    | Annotated[KmeansOnClipEncodings, Tag("kmeans")]
+    | Annotated[UniformLabelNoiser, Tag("uniform_noise")],
+    Discriminator(nematocyte.pick),
+]
+
+
 @dataclass(eq=False, kw_only=True)
 class LabelRelay(BaseRelay):
-    defaults: list[Any] = field(
-        default_factory=lambda: [
-            "_self_",  # `_self_` (this class) has to come first for correct overriding
-            {"ds": "cmnist"},
-            {"labeller": "uniform_noise"},
-            {"split": "random"},
-        ]
+    ds: DatasetGroup = field(default_factory=ColoredMNISTCfg, doc="The dataset.")
+    labeller: LabellerGroup = field(
+        default_factory=UniformLabelNoiser, doc="How the deployment set is labelled."
     )
-
-    ds: DatasetFactory
-    labeller: Labeller
     gpu: int = 0
-
-    options: ClassVar[dict[str, dict[str, type]]] = BaseRelay.options | {
-        "ds": {
-            "acs": ACSCfg,
-            "cmnist": ColoredMNISTCfg,
-            "celeba": CelebACfg,
-            "camelyon17": Camelyon17Cfg,
-            "nih": NIHChestXRayDatasetCfg,
-        },
-        "labeller": {
-            "centroidal_noise": CentroidalLabelNoiser,
-            "classifier": ClipClassifier,
-            "kmeans": KmeansOnClipEncodings,
-            "uniform_noise": UniformLabelNoiser,
-        },
-    }
 
     def run(self, raw_config: dict[str, Any] | None = None) -> float | None:
         ds = self.ds()

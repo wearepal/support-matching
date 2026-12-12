@@ -1,9 +1,9 @@
 from dataclasses import dataclass, field
 from pathlib import Path
+import pkgutil
 from tempfile import TemporaryDirectory
 from typing import Any, Final, override
 
-from hydra.utils import instantiate
 from loguru import logger
 import torch
 import wandb
@@ -17,6 +17,15 @@ from .base import AeFactory
 __all__ = ["AeFromArtifact", "load_ae_from_artifact", "save_ae_artifact"]
 
 FILENAME: Final[str] = "model.pt"
+
+
+def _factory_from_config(config: dict[str, Any]) -> AeFactory:
+    """Build an `AeFactory` from a saved config, which names its class under `_target_`."""
+    kwargs = dict(config)
+    factory_cls = pkgutil.resolve_name(kwargs.pop("_target_"))
+    if not (isinstance(factory_cls, type) and issubclass(factory_cls, AeFactory)):
+        raise TypeError(f"'{config['_target_']}' is not an `AeFactory`.")
+    return factory_cls(**kwargs)
 
 
 @torch.no_grad()
@@ -82,7 +91,7 @@ def load_ae_from_artifact(
     full_name = artifact_dir
     state_dict = torch.load(filepath)
     logger.info("Loading saved parameters and buffers...")
-    factory: AeFactory = instantiate(state_dict["config"])
+    factory = _factory_from_config(state_dict["config"])
     if isinstance(factory, AeFromArtifact):
         raise RuntimeError(
             "Cannot load in AeFactory as an artifact as this would result in infinite recursion."
@@ -93,12 +102,13 @@ def load_ae_from_artifact(
     return ae_pair, state_dict["config"]
 
 
-@dataclass(eq=False)
+@dataclass(eq=False, kw_only=True)
 class AeFromArtifact(AeFactory):
     artifact_name: str
     version: int | None = None
     bitfit: bool = False
-    factory_config: dict[str, Any] = field(init=False, metadata={"omegaconf_ignore": True})
+    factory_config: dict[str, Any] = field(init=False)
+    """The config of the loaded autoencoder; only available after it was loaded."""
 
     @override
     def __call__(self, input_shape: tuple[int, int, int]) -> AePair:

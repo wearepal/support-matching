@@ -1,8 +1,5 @@
-# @package ds
 ---
-defaults:
-  - /ds/celeba@_here_
-  - _self_
 download: false
-superclass: BLOND_HAIR
-subclass: MALE
+superclass: Blond_Hair
+subclass: Male
+

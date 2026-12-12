@@ -954,44 +954,6 @@ wheels = [
 ]
 
 [[package]]
-name = "hydra-core"
-version = "1.4.0rc3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "omegaconf" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/76/3c/74eef117ed30f7d35b85c7b4027560da6059e6d0c18f3a214301af4c45a3/hydra_core-1.4.0rc3.tar.gz", hash = "sha256:c9cae4b6cd21e86cb9f4095f5d7f276115c1a92448936ca48aad8f02a5feccc1", size = 3375483, upload-time = "2026-10-25T15:25:53.562Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/11/27/6c832963c39a2d09dd83972992bcd32b625eb9d91769753e8bf3a16aae0a/hydra_core-1.4.0rc3-py3-none-any.whl", hash = "sha256:96c4fe930b14d944f63a13161c32adf2d6728391a2038cc70a0c996766c5ea38", size = 198282, upload-time = "2026-10-25T15:25:42.949Z" },
-]
-
-[[package]]
-name = "hydra-qol"
-version = "0.2.3"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "hydra-core" },
-    { name = "omegaconf" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/e6/64/04f80ea4e5dcf6af0687054d4c4bdb3edbf720c7e9bf8cd7c758e490ebbd/hydra_qol-0.2.3.tar.gz", hash = "sha256:cb2799eae3fa9fa28beb756c7f253df35e982c541d58fa1162519dc30239756b", size = 15519, upload-time = "2026-10-26T11:04:41.32Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/b8/e2/942970fce87bfc2a8f71e6a819c1a54e1c6b5d4eb84b47950b01590e2a28/hydra_qol-0.2.3-py3-none-any.whl", hash = "sha256:3d3bddb24c7d4929de9870df4130ac1ac508e908a4623b6456469e2f61c1e87e", size = 16261, upload-time = "2026-10-26T11:04:40.414Z" },
-]
-
-[[package]]
-name = "hydra-submitit-launcher"
-version = "1.2.0"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "hydra-core" },
-    { name = "submitit" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/4f/93/8f19eba16318fe79f17ae5a86ed4efc9641c33151f67a0f172fbd15ddd41/hydra-submitit-launcher-1.2.0.tar.gz", hash = "sha256:e14c8eb46d020fac60ba25f82bcc368dc55851d2683dc95c88631ffcf15e4a34", size = 4875, upload-time = "2022-05-17T22:19:47.548Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/d1/9b/0ea17f1780004c52f83566b5ca78a0844c93f5abdbbf625e40962af1ffcc/hydra_submitit_launcher-1.2.0-py3-none-any.whl", hash = "sha256:51ce468fbc91211c3a46677eefde94bbb9f721c9545af0be6dd0a95658515613", size = 5207, upload-time = "2022-05-17T22:19:45.664Z" },
-]
-
-[[package]]
 name = "idna"
 version = "3.22"
 source = { registry = "https://pypi.org/simple" }
@@ -1455,6 +1417,28 @@ wheels = [
 ]
 
 [[package]]
+name = "nematocyte"
+version = "0.6.0"
+source = { registry = "https://pypi.org/simple" }
+dependencies = [
+    { name = "pydantic" },
+    { name = "ruamel-yaml" },
+    { name = "typing-extensions" },
+]
+sdist = { url = "https://files.pythonhosted.org/packages/5b/bd/110e4e7fdc99feece9f379e5f2472a29ad5867009b18892a0d36a45166d7/nematocyte-0.6.0.tar.gz", hash = "sha256:1d25e5441d2b6a02ced7aa0085ea7dfa591a64dacc4d9b8474d658e0b189c497", size = 83941, upload-time = "2026-12-10T22:25:27.615Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/77/46/1019ce212e651c9b4178b64d436be359dfd59b2b09dcdcd2b68bb49846cd/nematocyte-0.6.0-py3-none-any.whl", hash = "sha256:defddb1f05df121bafd3bcf9db3a8ec4d94b5fe272ad4b0c1f2a2c3adebcf467", size = 94684, upload-time = "2026-12-10T22:25:26.662Z" },
+]
+
+[package.optional-dependencies]
+optuna = [
+    { name = "optuna" },
+]
+submitit = [
+    { name = "submitit" },
+]
+
+[[package]]
 name = "networkx"
 version = "3.7"
 source = { registry = "https://pypi.org/simple" }
@@ -1698,18 +1682,6 @@ wheels = [
     { url = "https://files.pythonhosted.org/packages/10/c0/1b303feea90d296f6176f32a2a70b5ef230f9bdeb3a72bddb0dc922dc137/nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_aarch64.manylinux_2_17_aarch64.whl", hash = "sha256:d7ad891da111ebafbf7e015d34879f7112832fc239ff0d7d776b6cb685274615", size = 91161, upload-time = "2025-03-07T01:42:23.922Z" },
     { url = "https://files.pythonhosted.org/packages/a2/eb/86626c1bbc2edb86323022371c39aa48df6fd8b0a1647bc274577f72e90b/nvidia_nvtx_cu12-12.8.90-py3-none-manylinux2014_x86_64.manylinux_2_17_x86_64.whl", hash = "sha256:5b17e2001cc0d751a5bc2c6ec6d26ad95913324a4adb86788c944f8ce9ba441f", size = 89954, upload-time = "2025-03-07T01:42:44.131Z" },
     { url = "https://files.pythonhosted.org/packages/9f/99/4c9c0c329bf9fc125008c3b54c7c94c0023518d06fc025ae36431375e1fe/nvidia_nvtx_cu12-12.8.90-py3-none-win_amd64.whl", hash = "sha256:619c8304aedc69f02ea82dd244541a83c3d9d40993381b3b590f1adaed3db41e", size = 56492, upload-time = "2025-03-07T01:52:24.69Z" },
-]
-
-[[package]]
-name = "omegaconf"
-version = "2.4.1rc4"
-source = { registry = "https://pypi.org/simple" }
-dependencies = [
-    { name = "pyyaml" },
-]
-sdist = { url = "https://files.pythonhosted.org/packages/99/94/cd5912bd28015441aa1af0130e6589d04be33ea161c67ae21247365110c4/omegaconf-2.4.1rc4.tar.gz", hash = "sha256:798bf50e1db91964b02a51de8b876482727fc8514000a17a53251a5d82bcb1d8", size = 3567118, upload-time = "2026-12-03T13:56:10.724Z" }
-wheels = [
-    { url = "https://files.pythonhosted.org/packages/a9/8d/f0a7f613c0b81d18bb664c031c307c32c5e9d0eda6b3ba0484fb825bc52c/omegaconf-2.4.1rc4-py3-none-any.whl", hash = "sha256:e9e817970a1a5e0a62300d8a007bfdb3498c612d34fc41e38de519b0471ac1d9", size = 267000, upload-time = "2026-12-03T13:56:07.715Z" },
 ]
 
 [[package]]
@@ -2383,6 +2355,15 @@ wheels = [
 ]
 
 [[package]]
+name = "ruamel-yaml"
+version = "0.19.1"
+source = { registry = "https://pypi.org/simple" }
+sdist = { url = "https://files.pythonhosted.org/packages/c7/3b/ebda527b56beb90cb7652cb1c7e4f91f48649fbcd8d2eb2fb6e77cd3329b/ruamel_yaml-0.19.1.tar.gz", hash = "sha256:53eb66cd27849eff968ebf8f0bf61f46cdac2da1d1f3576dd4ccee9b25c31993", size = 142709, upload-time = "2026-01-02T16:50:31.84Z" }
+wheels = [
+    { url = "https://files.pythonhosted.org/packages/b8/0c/51f6841f1d84f404f92463fc2b1ba0da357ca1e3db6b7fbda26956c3b82a/ruamel_yaml-0.19.1-py3-none-any.whl", hash = "sha256:27592957fedf6e0b62f281e96effd28043345e0e66001f97683aa9a40c667c93", size = 118102, upload-time = "2026-01-02T16:50:29.201Z" },
+]
+
+[[package]]
 name = "ruff"
 version = "0.17.7"
 source = { registry = "https://pypi.org/simple" }
@@ -2742,10 +2723,9 @@ dependencies = [
     { name = "ethicml", extra = ["metrics"] },
     { name = "ftfy" },
     { name = "gitpython" },
-    { name = "hydra-core" },
-    { name = "hydra-submitit-launcher" },
     { name = "loguru" },
     { name = "matplotlib" },
+    { name = "nematocyte", extra = ["optuna", "submitit"] },
     { name = "numpy" },
     { name = "optuna" },
     { name = "pandas" },
@@ -2783,7 +2763,6 @@ cu128 = [
     { name = "torchvision", version = "0.29.2", source = { registry = "https://pypi.org/simple" }, marker = "(sys_platform != 'linux' or extra == 'group-16-support-matching-cpu') and extra == 'group-16-support-matching-cu128'" },
 ]
 dev = [
-    { name = "hydra-qol" },
     { name = "pandas-stubs" },
     { name = "pytest" },
     { name = "python-type-stubs" },
@@ -2801,10 +2780,9 @@ requires-dist = [
     { name = "ethicml", extras = ["metrics"], specifier = ">=1.3.1" },
     { name = "ftfy", specifier = ">=6.1.1" },
     { name = "gitpython", specifier = ">=2.1.11" },
-    { name = "hydra-core", specifier = "==1.4.0rc3" },
-    { name = "hydra-submitit-launcher", specifier = ">=1.1.6,<2" },
     { name = "loguru", specifier = ">=0.6.0" },
     { name = "matplotlib", specifier = ">=3.8.0" },
+    { name = "nematocyte", extras = ["optuna", "submitit"], specifier = ">=0.6.0" },
     { name = "numpy", specifier = ">=2" },
     { name = "optuna", specifier = ">=3.0.0" },
     { name = "pandas", specifier = ">=1.5.0" },
@@ -2840,7 +2818,6 @@ cu128 = [
     { name = "torchvision", marker = "sys_platform == 'linux'", specifier = ">=0.24", index = "https://download.pytorch.org/whl/cu128", conflict = { package = "support-matching", group = "cu128" } },
 ]
 dev = [
-    { name = "hydra-qol", specifier = ">=0.2.3" },
     { name = "pandas-stubs" },
     { name = "pytest", specifier = ">=9.2.0" },
     { name = "python-type-stubs", git = "https://github.com/wearepal/python-type-stubs.git?rev=8d5f608" },

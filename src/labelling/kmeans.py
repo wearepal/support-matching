@@ -83,9 +83,7 @@ class KMeans:
     supervised_cluster_init: bool = False
     spherical: bool = True
     device: int | str | torch.device = 0
-    _fitted_model: SklKMeans | None = field(
-        default=None, init=False, metadata={"omegaconf_ignore": True}
-    )
+    _fitted_model: SklKMeans | None = field(default=None, init=False)
 
     def fit(self, dm: DataModule, *, encodings: Encodings) -> None:
         device = resolve_device(self.device)

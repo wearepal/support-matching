@@ -1,0 +1,14 @@
+---
+_doc_: Settings shared by the CelebA splits from artifacts; it needs an `artifact_name`.
+# Selecting this file directly fails with a missing `artifact_name`: select one of
+# the actual splits instead, e.g. `split=artifact/celeba_no_smiling_females`, or set
+# `split.artifact_name`.
+version: null
+transductive: false
+train_transforms:
+    resize: 224
+    center_crop: 224
+
+test_transforms:
+    resize: 224
+    center_crop: 224

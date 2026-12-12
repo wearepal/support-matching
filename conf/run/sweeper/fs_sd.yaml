@@ -1,0 +1,9 @@
+# usage: --multirun run.sweeper=fs_sd
+_defaults_:
+    _self_: fs_erm
+study_name: sd
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.lambda_: tag(log, interval(1.e-2, 10.0))
+    alg.gamma: interval(0, 5)

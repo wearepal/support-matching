@@ -1,8 +1,4 @@
-# @package ds
 ---
-defaults:
-  - /ds/celeba@_here_
-  - _self_
 download: false
-superclass: SMILING
-subclass: MALE
+superclass: Smiling
+subclass: Male

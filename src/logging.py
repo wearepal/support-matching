@@ -1,9 +1,15 @@
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
+import json
+from pathlib import Path
+import shlex
+import sys
 from typing import Any, Literal, TypeAlias, Union
 
 from conduit.data.datasets.vision.base import CdtVisionDataset
-from ranzen.hydra import reconstruct_cmd
+from loguru import logger
+import nematocyte
 import torch
 from torch import Tensor
 import torchvision
@@ -12,7 +18,7 @@ import wandb
 
 from src.data.data_module import DataModule
 
-__all__ = ["WandbConf", "log_attention", "log_images"]
+__all__ = ["WandbConf", "job_logging", "log_attention", "log_images", "reconstruct_cmd"]
 
 Run: TypeAlias = Union[  # noqa: UP007
     wandb.sdk.wandb_run.Run,
@@ -22,6 +28,45 @@ Run: TypeAlias = Union[  # noqa: UP007
 
 
 WandbMode: TypeAlias = Literal["online", "offline", "disabled"]
+
+
+@contextmanager
+def job_logging() -> Iterator[None]:
+    """Send the log messages of the current job to the terminal and to its `run.log`.
+
+    nematocyte only sets up Python's `logging`, which libraries use; this project logs with
+    loguru. Both append to the same file, at the level that is set with `run.log=...`.
+
+    If the job fails, the traceback is logged as well, which nematocyte only prints. Don't do this
+    in the `main` of a script: for a job on SLURM, that function is pickled together with a copy
+    of every `logger` in it, and a copy doesn't write to `run.log`.
+    """
+    nematocyte.configure_logging()
+    job = nematocyte.job()
+    # Removing the old sinks also closes the file of the previous job in a multirun.
+    logger.remove()
+    logger.add(sys.stderr, level=job["log_level"])
+    # `diagnose` would add the values of variables, such as whole tensors, to tracebacks.
+    logger.add(Path(job["dir"]) / "run.log", level=job["log_level"], diagnose=False)
+    try:
+        yield
+    except Exception:
+        logger.exception("Job failed")
+        raise
+
+
+def reconstruct_cmd() -> str:
+    """Reconstruct the command that started this job, with the job's own overrides.
+
+    In a multirun, the overrides include the values of the sweep for this job.
+    """
+    program = Path(sys.argv[0]).name
+    try:
+        job_dir = Path(nematocyte.job()["dir"])
+    except nematocyte.ConfigError:  # not inside a run
+        return shlex.join([program, *sys.argv[1:]])
+    overrides = json.loads((job_dir / ".nematocyte" / "overrides.json").read_text())
+    return shlex.join([program, *overrides])
 
 
 @dataclass

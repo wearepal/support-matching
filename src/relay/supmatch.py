@@ -1,15 +1,16 @@
 from dataclasses import asdict, dataclass, field
 import math
-from typing import Any, ClassVar
+from typing import Annotated, Any
 
 from loguru import logger
+import nematocyte
+from pydantic import Discriminator, Tag
 from ranzen import some
 
 from src.algs import SupportMatching
-from src.algs.adv import Evaluator, NeuralScorer, NullScorer, Scorer
+from src.algs.adv import Evaluator, NeuralScorer, NullScorer
 from src.algs.base import NaNLossError
 from src.arch.autoencoder import (
-    AeFactory,
     AeFromArtifact,
     ResNetAE,
     SimpleAE,
@@ -17,18 +18,14 @@ from src.arch.autoencoder import (
     VqGanAe,
     save_ae_artifact,
 )
-from src.arch.predictors.base import PredictorFactory
 from src.arch.predictors.fcn import Fcn, SetFcn
-from src.data.common import DatasetFactory
-from src.data.factories import ACSCfg, NICOPPCfg
+from src.data.factories import ACSCfg, Camelyon17Cfg, CelebACfg, ColoredMNISTCfg, NICOPPCfg
 from src.data.nih import NIHChestXRayDatasetCfg
-from src.hydra_confs.datasets import Camelyon17Cfg, CelebACfg, ColoredMNISTCfg
 from src.labelling.pipeline import (
     CentroidalLabelNoiser,
     GroundTruthLabeller,
     KmeansOnClipEncodings,
     LabelFromArtifact,
-    Labeller,
     NullLabeller,
     UniformLabelNoiser,
 )
@@ -42,59 +39,63 @@ from .base import BaseRelay
 __all__ = ["SupMatchRelay"]
 
 
+type DatasetGroup = Annotated[
+    Annotated[ACSCfg, Tag("acs")]
+    | Annotated[ColoredMNISTCfg, Tag("cmnist")]
+    | Annotated[CelebACfg, Tag("celeba")]
+    | Annotated[Camelyon17Cfg, Tag("camelyon17")]
+    | Annotated[NIHChestXRayDatasetCfg, Tag("nih")]
+    | Annotated[NICOPPCfg, Tag("nicopp")],
+    Discriminator(nematocyte.pick),
+]
+
+type AeArchGroup = Annotated[
+    Annotated[AeFromArtifact, Tag("artifact")]
+    | Annotated[ResNetAE, Tag("resnet")]
+    | Annotated[SimpleConvAE, Tag("simple")]
+    | Annotated[VqGanAe, Tag("vqgan")]
+    | Annotated[SimpleAE, Tag("fcn")],
+    Discriminator(nematocyte.pick),
+]
+
+type DiscArchGroup = Annotated[
+    Annotated[Fcn, Tag("sample")] | Annotated[SetFcn, Tag("set")],
+    Discriminator(nematocyte.pick),
+]
+
+type LabellerGroup = Annotated[
+    Annotated[CentroidalLabelNoiser, Tag("centroidal_noise")]
+    | Annotated[GroundTruthLabeller, Tag("gt")]
+    | Annotated[KmeansOnClipEncodings, Tag("kmeans")]
+    | Annotated[LabelFromArtifact, Tag("artifact")]
+    | Annotated[NullLabeller, Tag("none")]
+    | Annotated[UniformLabelNoiser, Tag("uniform_noise")],
+    Discriminator(nematocyte.pick),
+]
+
+type ScorerGroup = Annotated[
+    Annotated[NeuralScorer, Tag("neural")] | Annotated[NullScorer, Tag("none")],
+    Discriminator(nematocyte.pick),
+]
+
+
 @dataclass(eq=False, kw_only=True)
 class SupMatchRelay(BaseRelay):
-    defaults: list[Any] = field(
-        default_factory=lambda: [
-            "_self_",  # `_self_` (this class) has to come first for correct overriding
-            {"ae_arch": "simple"},
-            {"ds": "cmnist"},
-            {"disc_arch": "set"},
-            {"labeller": "none"},
-            {"scorer": "none"},
-            {"split": "random"},
-        ]
-    )
     alg: SupportMatching = field(default_factory=SupportMatching)
     ae: SplitAeCfg = field(default_factory=SplitAeCfg)
     ae_opt: OptimizerCfg = field(default_factory=OptimizerCfg)
-    ae_arch: AeFactory
-    ds: DatasetFactory
-    disc_arch: PredictorFactory
+    ae_arch: AeArchGroup = field(default_factory=SimpleConvAE, doc="Autoencoder architecture.")
+    ds: DatasetGroup = field(default_factory=ColoredMNISTCfg, doc="The dataset.")
+    disc_arch: DiscArchGroup = field(
+        default_factory=SetFcn, doc="Architecture of the discriminator."
+    )
     disc: DiscOptimizerCfg = field(default_factory=DiscOptimizerCfg)
     eval: Evaluator = field(default_factory=Evaluator)
-    labeller: Labeller
-    scorer: Scorer
-    artifact_name: str | None = None
-    """Save model weights under this name."""
-
-    options: ClassVar[dict[str, dict[str, type]]] = BaseRelay.options | {
-        "scorer": {"neural": NeuralScorer, "none": NullScorer},
-        "ds": {
-            "acs": ACSCfg,
-            "cmnist": ColoredMNISTCfg,
-            "celeba": CelebACfg,
-            "camelyon17": Camelyon17Cfg,
-            "nih": NIHChestXRayDatasetCfg,
-            "nicopp": NICOPPCfg,
-        },
-        "ae_arch": {
-            "artifact": AeFromArtifact,
-            "resnet": ResNetAE,
-            "simple": SimpleConvAE,
-            "vqgan": VqGanAe,
-            "fcn": SimpleAE,
-        },
-        "disc_arch": {"sample": Fcn, "set": SetFcn},
-        "labeller": {
-            "centroidal_noise": CentroidalLabelNoiser,
-            "gt": GroundTruthLabeller,
-            "kmeans": KmeansOnClipEncodings,
-            "artifact": LabelFromArtifact,
-            "none": NullLabeller,
-            "uniform_noise": UniformLabelNoiser,
-        },
-    }
+    labeller: LabellerGroup = field(
+        default_factory=NullLabeller, doc="How the deployment set is labelled."
+    )
+    scorer: ScorerGroup = field(default_factory=NullScorer, doc="How the model is scored.")
+    artifact_name: str | None = field(default=None, doc="Save model weights under this name.")
 
     def run(self, raw_config: dict[str, Any] | None = None) -> float | None:
         ds = self.ds()

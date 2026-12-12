@@ -1,11 +1,7 @@
-# @package _global_
+# usage: +experiment/nih/sb10_ae_baseline
 
-# usage: +experiment=nih/sb10_ae_baseline
-
-defaults:
-    - /experiment/nih/sm/sb10_sm
-    - _self_
-
+_defaults_:
+    _self_: experiment/nih/sm/sb10_sm
 alg:
     num_disc_updates: 0
     disc_loss_w: 0

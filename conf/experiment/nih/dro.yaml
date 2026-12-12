@@ -1,13 +1,14 @@
-# @package _global_
+# usage: +experiment/nih/dro
 
-# usage: +experiment=nih/dro
-
-defaults:
-    - /experiment/nih/fs_base
-    - override /alg: dro
-    - _self_
-
+_defaults_:
+    _self_: experiment/nih/fs_base
+    alg:
+        _self_: dro
+        opt: nih_fs
 alg:
+    # Selecting `alg` drops what fs_base set under it, so it's set again here.
+    steps: 10000
+    monitor: ROB_TPR
     eta: 0.5
 
 wandb:

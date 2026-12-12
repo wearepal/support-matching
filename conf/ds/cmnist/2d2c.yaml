@@ -1,8 +1,4 @@
-# @package ds
 ---
-defaults:
-  - /ds/cmnist@_here_
-  - _self_
 download: true
 transform: null
 label_map:

@@ -1,0 +1,8 @@
+---
+seed: 0
+train_transforms:
+    resize: 224
+    center_crop: 224
+test_transforms:
+    resize: 224
+    center_crop: 224

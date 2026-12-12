@@ -1,0 +1,7 @@
+---
+_defaults_:
+  _self_: random/celeba_base
+dep_prop: 0.1
+test_prop: 0.1
+artifact_name: split_celeba_no_nonblond_females_{machine}_${split.seed}
+train_subsampling_props: {0: {0: 0}} # Drop all nonblond females

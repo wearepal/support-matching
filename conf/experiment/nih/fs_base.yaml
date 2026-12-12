@@ -1,17 +1,12 @@
-# @package _global_
+# usage: +experiment/nih/fs_base
 
-# usage: +experiment=nih/fs_base
-
-defaults:
-    # options with a `/` are wrapped in a list; otherwise, Hydra 1.4 reads
-    # `group: dir/option` as an override of the group `group/dir`
-    - override /ds: [nih/gender_infiltration]
-    - override /labeller: none
-    - override /split: [nih/sb10_gender_infiltration_art]
-    - override /backbone: densenet
-    # - override /predictor: fcn
-    - _self_
-
+_defaults_:
+    ds: nih/gender_infiltration
+    labeller: none
+    split: nih_sb10_gender_infiltration_art
+    backbone: densenet
+    alg:
+        opt: nih_fs
 backbone:
     version: DN121
 
@@ -26,14 +21,7 @@ dm:
 
 alg:
     steps: 10000
-    opt:
-        lr: 1.e-4
-        weight_decay: 0
-        scheduler_cls: torch.optim.lr_scheduler.CosineAnnealingLR
-        scheduler_kwargs:
-            T_max: ${ alg.steps }
-            eta_min: 5e-7
     monitor: ROB_TPR
 
 wandb:
-    group: ${alg}_nih_${ds.sens_attr}_${ds.target_attr}_sb10
+    group: erm_nih_${ds.sens_attr}_${ds.target_attr}_sb10

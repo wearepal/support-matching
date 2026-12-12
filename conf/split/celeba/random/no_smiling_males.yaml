@@ -1,9 +1,0 @@
-# @package split
----
-defaults:
-  - /split/random@_here_
-  - /split/celeba/random/base@_here_
-  - _self_
-
-artifact_name: split_celeba_no_smiling_males_${oc.env:SLURM_NODELIST}_${.seed}
-train_subsampling_props: {1: {1: 0}} # Drop all smiling males

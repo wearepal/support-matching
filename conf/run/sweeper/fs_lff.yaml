@@ -1,0 +1,8 @@
+# usage: --multirun run.sweeper=fs_lff
+_defaults_:
+    _self_: fs_erm
+study_name: lff
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.q: interval(0.1, 0.9)

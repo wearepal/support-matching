@@ -1,11 +1,7 @@
-# @package ds
 ---
-defaults:
-  - /ds/acs@_here_
-
 setting: employment_disability
-survey_year: YEAR_2018
+survey_year: '2018'
 states:
   - FL
-survey: PERSON
-horizon: ONE_YEAR
+survey: person
+horizon: 1-Year

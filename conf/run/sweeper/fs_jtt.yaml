@@ -1,0 +1,8 @@
+# usage: --multirun run.sweeper=fs_jtt
+_defaults_:
+    _self_: fs_erm
+study_name: jtt
+params:
+    # added to the search space of the sweeper that this one extends
+    _replace_: false
+    alg.id_steps: interval(0.05, 0.50)

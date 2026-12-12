@@ -1,5 +1,5 @@
-from dataclasses import dataclass
-from typing import Any, override
+from dataclasses import dataclass, field
+from typing import override
 
 from conduit.data.structures import TernarySample
 from conduit.types import Loss
@@ -11,8 +11,8 @@ from torch import Tensor
 import torch.nn as nn
 
 from src.data import DataModule, EvalTuple
+from src.loss import PolynomialLossCfg
 from src.models import Classifier
-from src.models.utils import none_default
 
 from .base import FsAlg
 
@@ -263,7 +263,12 @@ class Gdro(FsAlg):
     step_size: float = 0.01
     btl: bool = False
     adjustments: tuple[float] | None = None
-    criterion: Any = none_default()  # Optional[Loss]
+    criterion: PolynomialLossCfg | None = field(
+        default=None, doc="The loss function. If not set, cross-entropy is used."
+    )
+
+    def build_criterion(self) -> Loss | None:
+        return None if self.criterion is None else self.criterion.build()
 
     @override
     def routine(self, dm: DataModule, *, model: nn.Module) -> EvalTuple[Tensor, None]:
@@ -289,7 +294,7 @@ class Gdro(FsAlg):
         )
 
         classifier = GdroClassifier(
-            model=model, opt=self.opt, criterion=self.criterion, loss_computer=loss_computer
+            model=model, opt=self.opt, criterion=self.build_criterion(), loss_computer=loss_computer
         )
         classifier.fit(
             train_data=dm.train_dataloader(),

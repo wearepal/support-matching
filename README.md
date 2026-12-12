@@ -28,7 +28,7 @@ uv sync --group cu128  # or: uv sync --group cpu
 This dataset will be downloaded on first use.
 
 ```
-python -m src.run.supmatch +experiment=acs/fcn
+python -m src.run.supmatch +experiment/acs/fcn
 ```
 
 ### NICO++
@@ -36,7 +36,7 @@ python -m src.run.supmatch +experiment=acs/fcn
 This dataset has to be downloaded separately.
 
 ```
-python -m src.run.supmatch +experiment=nicopp/rn50/pretrained_enc ds.root=/path/to/dataset
+python -m src.run.supmatch +experiment/nicopp/rn50/pretrained_enc ds.root=/path/to/dataset
 ```
 
 ### Colored MNIST
@@ -44,7 +44,7 @@ python -m src.run.supmatch +experiment=nicopp/rn50/pretrained_enc ds.root=/path/
 This dataset will be downloaded automatically.
 
 ```
-python -m src.run.supmatch +experiment=cmnist/2d2c labeller=gt
+python -m src.run.supmatch +experiment/cmnist/2d2c labeller=gt
 ```
 
 ### CelebA
@@ -54,22 +54,22 @@ so it might not work immediately.
 
 #### Without smiling males
 ```
-python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_smiling_males
+python -m src.run.supmatch +experiment/celeba/sm/pt split=artifact/celeba_no_smiling_males
 ```
 
 #### Without smiling females
 ```
-python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_smiling_females
+python -m src.run.supmatch +experiment/celeba/sm/pt split=artifact/celeba_no_smiling_females
 ```
 
 #### Without unsmiling males
 ```
-python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_unsmiling_males
+python -m src.run.supmatch +experiment/celeba/sm/pt split=artifact/celeba_no_unsmiling_males
 ```
 
 #### Without unsmiling females
 ```
-python -m src.run.supmatch +experiment=celeba/sm/pt split=celeba/artifact/no_unsmiling_females
+python -m src.run.supmatch +experiment/celeba/sm/pt split=artifact/celeba_no_unsmiling_females
 ```
 
 # Development
@@ -79,6 +79,19 @@ Set up the environment with all dependencies
 
 ```sh
 uv sync -p 3.14 --group cpu
+```
+
+### Configuration, sweeps and SLURM
+
+The programs are configured with [nematocyte](https://github.com/tmke8/nematocyte) from the files in `conf/`.
+`--help` lists every setting and the configs that can be selected for it,
+and `--cfg job` prints the composed config without running anything.
+Experiments in `conf/experiment/` are added with `+experiment/NAME`.
+
+Hyperparameter sweeps with Optuna and jobs on SLURM are selected under `run` and need `--multirun`:
+
+```sh
+python -m src.run.fs --multirun +experiment/nih/gdro run.sweeper=fs_gdro run.launcher=slurm/kyiv
 ```
 
 ## Linting and type checking
@@ -92,15 +105,13 @@ uv run ty check --exit-zero-on-warning src
 uv run pytest
 ```
 
-`pytest` composes every YAML file in `conf/` with Hydra and instantiates the relay it is
-meant for (see `RELAY_PATTERNS` in `tests/test_configs.py`).
+`pytest` composes every YAML file in `conf/` with [nematocyte](https://github.com/tmke8/nematocyte)
+and builds the relay it is meant for (see `RELAY_PATTERNS` in `tests/test_configs.py`).
 Files that need extra overrides (such as the CelebA experiments, which need a `split`),
 that can't be composed on their own, or that are known to be broken are listed there too.
-
-When a defaults list selects a config option that contains a `/`,
-wrap the option in a list, e.g. `- override /split: [nih/sb10]`,
-and use absolute paths in the defaults lists of such options, e.g. `- /split/random@_here_`.
-Otherwise, Hydra 1.4 reads `split: nih/sb10` as the option `sb10` of the group `split/nih`.
+A config that selects an option (e.g. `alg: gdro` under `_defaults_`) and thereby drops values
+that the config it extends set under that key fails the test (see `DroppedValueWarning` in the
+nematocyte docs); set such values again after the selection.
 
 ## Quick end-to-end runs
 
@@ -113,20 +124,20 @@ The following overrides are common to all runs:
 
 - `wandb.mode=disabled` turns off logging to W&B
 - `alg.steps=...` (and `eval.steps=...`) shortens training
-- `hydra.run.dir=...` (optional) keeps the Hydra output out of `outputs/`
+- `run.output_dir=...` (optional) keeps the output out of `outputs/`
 - prefix the command with `CUDA_VISIBLE_DEVICES=<n>` to choose a GPU
 
 Support matching:
 
 ```sh
-uv run python -m src.run.supmatch +experiment=cmnist/2d2c labeller=gt \
+uv run python -m src.run.supmatch +experiment/cmnist/2d2c labeller=gt \
     wandb.mode=disabled alg.steps=200 eval.steps=100
 ```
 
 MiMin:
 
 ```sh
-uv run python -m src.run.mimin ds=cmnist/2d2c split=cmnist/2d2c_sb1 ae_arch=simple labeller=gt \
+uv run python -m src.run.mimin ds=cmnist/2d2c split=cmnist_2d2c_sb1 ae_arch=simple labeller=gt \
     wandb.mode=disabled alg.steps=200 eval.steps=100
 ```
 
@@ -134,7 +145,7 @@ The baselines (`alg` is one of `erm`, `lff`, `sd`, `dro`, `gdro`, `jtt`):
 
 ```sh
 for alg in erm lff sd dro gdro jtt; do
-    uv run python -m src.run.fs ds=cmnist/2d2c split=cmnist/2d2c_sb1 labeller=gt backbone=simple \
+    uv run python -m src.run.fs ds=cmnist/2d2c split=cmnist_2d2c_sb1 labeller=gt backbone=simple \
         alg=$alg wandb.mode=disabled alg.steps=100 || echo "$alg failed"
 done
 ```
@@ -142,9 +153,9 @@ done
 The tabular backbone on ACS (downloads the 2018 survey data for Florida, about 140 MB, into `data/`):
 
 ```sh
-uv run python -m src.run.fs ds=acs/employment_dis_fl split=acs/employment_dis dm=acs labeller=gt \
+uv run python -m src.run.fs ds=acs/employment_dis_fl split=acs_employment_dis dm=acs labeller=gt \
     backbone=linear alg=erm wandb.mode=disabled alg.steps=300
 ```
 
-Note that the CMNIST runs need a dataset-specific split like `cmnist/2d2c_sb1`:
+Note that the CMNIST runs need a dataset-specific split like `cmnist_2d2c_sb1`:
 the default `random` split doesn't pad the images to the 32×32 that the `simple` architectures expect.
