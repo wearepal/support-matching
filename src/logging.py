@@ -1,4 +1,5 @@
-from collections.abc import Sequence
+from collections.abc import Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 import json
 from pathlib import Path
@@ -17,7 +18,7 @@ import wandb
 
 from src.data.data_module import DataModule
 
-__all__ = ["WandbConf", "configure_logging", "log_attention", "log_images", "reconstruct_cmd"]
+__all__ = ["WandbConf", "job_logging", "log_attention", "log_images", "reconstruct_cmd"]
 
 Run: TypeAlias = Union[  # noqa: UP007
     wandb.sdk.wandb_run.Run,
@@ -29,11 +30,16 @@ Run: TypeAlias = Union[  # noqa: UP007
 WandbMode: TypeAlias = Literal["online", "offline", "disabled"]
 
 
-def configure_logging() -> None:
-    """Send all log messages of the current job to the terminal and to its `run.log`.
+@contextmanager
+def job_logging() -> Iterator[None]:
+    """Send the log messages of the current job to the terminal and to its `run.log`.
 
     nematocyte only sets up Python's `logging`, which libraries use; this project logs with
     loguru. Both append to the same file, at the level that is set with `run.log=...`.
+
+    If the job fails, the traceback is logged as well, which nematocyte only prints. This has to
+    happen in this module: the function that nematocyte calls is pickled for a job on SLURM,
+    together with a copy of every `logger` in it, and a copy doesn't write to `run.log`.
     """
     nematocyte.configure_logging()
     job = nematocyte.job()
@@ -42,6 +48,11 @@ def configure_logging() -> None:
     logger.add(sys.stderr, level=job["log_level"])
     # `diagnose` would add the values of variables, such as whole tensors, to tracebacks.
     logger.add(Path(job["dir"]) / "run.log", level=job["log_level"], diagnose=False)
+    try:
+        yield
+    except Exception:
+        logger.exception("Job failed")
+        raise
 
 
 def reconstruct_cmd() -> str:

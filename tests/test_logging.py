@@ -1,13 +1,15 @@
 """Check that the messages and the traceback of a job end up in its `run.log`."""
 
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 import logging
 from pathlib import Path
 import sys
 from typing import Any
 
+import cloudpickle
 from loguru import logger
+import nematocyte
 import pytest
 
 from src.run.base import launch
@@ -71,6 +73,24 @@ def test_jobs_of_a_multirun_have_separate_logs(
 
 
 def test_traceback_is_in_the_log_file(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    with pytest.raises((RuntimeError, SystemExit)):
+        _launch(monkeypatch, tmp_path / "out", "fail=true")
+    log = (tmp_path / "out" / "0" / "run.log").read_text()
+    assert "Job failed" in log
+    assert "RuntimeError: something broke" in log
+
+
+def test_traceback_is_in_the_log_file_of_a_pickled_job(
+    monkeypatch: pytest.MonkeyPatch, tmp_path: Path
+) -> None:
+    """On SLURM, submitit pickles the job, which must not give it a copy of the logger."""
+    nematocyte_main = nematocyte.main
+
+    def main(*args: Any, **kwargs: Any) -> Callable[[Callable], Callable]:
+        decorator = nematocyte_main(*args, **kwargs)
+        return lambda function: decorator(cloudpickle.loads(cloudpickle.dumps(function)))
+
+    monkeypatch.setattr(nematocyte, "main", main)
     with pytest.raises((RuntimeError, SystemExit)):
         _launch(monkeypatch, tmp_path / "out", "fail=true")
     log = (tmp_path / "out" / "0" / "run.log").read_text()
