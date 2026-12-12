@@ -37,9 +37,9 @@ def job_logging() -> Iterator[None]:
     nematocyte only sets up Python's `logging`, which libraries use; this project logs with
     loguru. Both append to the same file, at the level that is set with `run.log=...`.
 
-    If the job fails, the traceback is logged as well, which nematocyte only prints. This has to
-    happen in this module: the function that nematocyte calls is pickled for a job on SLURM,
-    together with a copy of every `logger` in it, and a copy doesn't write to `run.log`.
+    If the job fails, the traceback is logged as well, which nematocyte only prints. Don't do this
+    in the `main` of a script: for a job on SLURM, that function is pickled together with a copy
+    of every `logger` in it, and a copy doesn't write to `run.log`.
     """
     nematocyte.configure_logging()
     job = nematocyte.job()
