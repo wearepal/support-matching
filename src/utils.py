@@ -1,6 +1,5 @@
 from collections.abc import Iterator
-import importlib
-from typing import Any, TypeVar, overload
+from typing import TypeVar, overload
 
 import numpy as np
 import numpy.typing as npt
@@ -8,7 +7,7 @@ import torch
 from torch import Tensor
 from torch.types import Number
 
-__all__ = ["cat", "full_class_path", "import_string", "soft_prediction", "to_item", "to_numpy"]
+__all__ = ["cat", "full_class_path", "soft_prediction", "to_item", "to_numpy"]
 
 
 DT = TypeVar("DT", bound=np.number | np.bool_)
@@ -48,14 +47,3 @@ def soft_prediction(logits: Tensor) -> Tensor:
 def full_class_path(obj: object) -> str:
     class_ = obj.__class__
     return f"{class_.__module__}.{class_.__qualname__}"
-
-
-def import_string(path: str) -> Any:
-    """Import an object, such as a class, by its full import path, e.g. `torch.optim.AdamW`."""
-    module_name, _, name = path.rpartition(".")
-    if not module_name:
-        raise ValueError(f"'{path}' is not a full import path of the form 'module.name'.")
-    try:
-        return getattr(importlib.import_module(module_name), name)
-    except (ImportError, AttributeError) as exc:
-        raise ImportError(f"Cannot import '{path}'.") from exc

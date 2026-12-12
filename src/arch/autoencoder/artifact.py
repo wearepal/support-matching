@@ -1,5 +1,6 @@
 from dataclasses import dataclass, field
 from pathlib import Path
+import pkgutil
 from tempfile import TemporaryDirectory
 from typing import Any, Final, override
 
@@ -10,7 +11,6 @@ from wandb.sdk.lib.disabled import RunDisabled
 from wandb.wandb_run import Run
 
 from src.arch.autoencoder.base import AePair
-from src.utils import import_string
 
 from .base import AeFactory
 
@@ -22,7 +22,7 @@ FILENAME: Final[str] = "model.pt"
 def _factory_from_config(config: dict[str, Any]) -> AeFactory:
     """Build an `AeFactory` from a saved config, which names its class under `_target_`."""
     kwargs = dict(config)
-    factory_cls = import_string(kwargs.pop("_target_"))
+    factory_cls = pkgutil.resolve_name(kwargs.pop("_target_"))
     if not (isinstance(factory_cls, type) and issubclass(factory_cls, AeFactory)):
         raise TypeError(f"'{config['_target_']}' is not an `AeFactory`.")
     return factory_cls(**kwargs)

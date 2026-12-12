@@ -3,14 +3,13 @@ from dataclasses import dataclass, field
 from functools import cached_property
 from typing import Any, ClassVar, Final, Generic, Literal, Protocol, TypeAlias, TypeVar, override
 
-from conduit.types import LRScheduler
+from pydantic import ImportString
 import torch
 from torch import Tensor
 from torch.cuda.amp.grad_scaler import GradScaler
 import torch.nn as nn
 from torch.nn.parameter import Parameter
-
-from src.utils import import_string
+from torch.optim.lr_scheduler import LRScheduler
 
 from .utils import DcModule, exclude_from_weight_decay
 
@@ -35,7 +34,7 @@ class OptimizerCfg:
     optimizer_kwargs: dict[str, Any] | None = field(
         default=None, doc="Further keyword arguments for the optimizer."
     )
-    scheduler_cls: str | None = field(
+    scheduler_cls: ImportString[type[LRScheduler]] | None = field(
         default=None,
         doc="Import path of the LR scheduler class, e.g. torch.optim.lr_scheduler.CosineAnnealingLR.",
     )
@@ -55,8 +54,7 @@ class OptimizerCfg:
     def build_scheduler(self, optimizer: torch.optim.Optimizer) -> LRScheduler | None:
         if self.scheduler_cls is None:
             return None
-        scheduler_cls = import_string(self.scheduler_cls)
-        return scheduler_cls(optimizer=optimizer, **(self.scheduler_kwargs or {}))
+        return self.scheduler_cls(optimizer=optimizer, **(self.scheduler_kwargs or {}))
 
 
 class ModuleLike(Protocol):
